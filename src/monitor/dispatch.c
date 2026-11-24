@@ -43,11 +43,52 @@ const char *cng_g_exe_guest = "/";
 #define STAT_MODE_OFF  16
 #define STAT_UID_OFF   24
 #define STAT_GID_OFF   28
+#define STAT_SIZE_OFF  48
 #define STATX_UID_OFF  20
 #define STATX_GID_OFF  24
 #define STATX_MODE_OFF 28   /* stx_mode is a u16 at offset 28 */
+#define STATX_SIZE_OFF 40
+#define STAT_MODE_LNK  0120000u
 #define CNG_X_OK        1   /* access(2) X_OK */
 #define CNG_W_OK        2   /* access(2) W_OK */
+
+/* On Android filesystems with file-based encryption (FBE / fscrypt on f2fs or ext4),
+ * stat/statx reports the on-disk ciphertext length (e.g. 18, 34 bytes) in st_size/stx_size,
+ * whereas readlinkat returns the decrypted plaintext string length (e.g. 7 bytes for "usr/bin").
+ * POSIX requires st_size to equal the length of the pathname returned by readlink.
+ * Utilities like dpkg-realpath abort with fatal errors when st_size != readlink length.
+ * When the file is a symlink and has non-zero size, query readlinkat and align st_size. */
+static void stat_fix_symlink_size(long dirfd, const char *path, int byfd, void *st) {
+    if (!st)
+        return;
+    unsigned mode = *(unsigned *)((char *)st + STAT_MODE_OFF);
+    if ((mode & CNG_S_IFMT) == STAT_MODE_LNK) {
+        long cur = *(long *)((char *)st + STAT_SIZE_OFF);
+        if (cur > 0) {
+            char lk[CNG_PATH_MAX];
+            const char *p = (byfd || !path) ? "" : path;
+            long n = sys_readlinkat((int)dirfd, p, lk, sizeof lk);
+            if (n >= 0 && n != cur)
+                *(long *)((char *)st + STAT_SIZE_OFF) = n;
+        }
+    }
+}
+
+static void statx_fix_symlink_size(long dirfd, const char *path, int byfd, void *sx) {
+    if (!sx)
+        return;
+    unsigned mode = *(unsigned short *)((char *)sx + STATX_MODE_OFF);
+    if ((mode & CNG_S_IFMT) == STAT_MODE_LNK) {
+        unsigned long long cur = *(unsigned long long *)((char *)sx + STATX_SIZE_OFF);
+        if (cur > 0) {
+            char lk[CNG_PATH_MAX];
+            const char *p = (byfd || !path) ? "" : path;
+            long n = sys_readlinkat((int)dirfd, p, lk, sizeof lk);
+            if (n >= 0 && (unsigned long long)n != cur)
+                *(unsigned long long *)((char *)sx + STATX_SIZE_OFF) = (unsigned long long)n;
+        }
+    }
+}
 
 /* Rewrite a struct stat / statx buffer's ownership under a fake identity: files
  * owned by the real invoking user appear owned by the fake id, and a setuid/
@@ -5076,13 +5117,17 @@ static long dispatch_1(long nr, long a0, long a1, long a2, long a3, long a4,
             }
             if (r == 0 && byfd && a2 && cng_g_l2s)
                 cng_l2s_fix_fd(a0, sb);
+            if (r == 0 && a2)
+                stat_fix_symlink_size(a0, p, byfd, sb);
             /* A process's /proc entries are its owner's (cng_procfs_owner). */
             if (r == 0 && cng_g_fake_id && a2 && !cng_procfs_owner(a0, p, sb))
                 stat_remap(sb);
             if (r == 0 && cng_user_copyout((void *)a2, sb, sizeof sb) < 0)
                 return -EFAULT;
-        } else if (r == 0 && cng_g_fake_id && a2) {
-            stat_remap((void *)a2);
+        } else if (r == 0 && a2) {
+            stat_fix_symlink_size(a0, p, byfd, (void *)a2);
+            if (cng_g_fake_id)
+                stat_remap((void *)a2);
         }
         return r;
     }
@@ -5131,12 +5176,16 @@ static long dispatch_1(long nr, long a0, long a1, long a2, long a3, long a4,
             }
             if (r == 0 && byfd && a4 && cng_g_l2s)
                 cng_l2s_fix_fd_statx(a0, sx);
+            if (r == 0 && a4)
+                statx_fix_symlink_size(a0, p, byfd, sx);
             if (r == 0 && cng_g_fake_id && a4 && !cng_procfs_owner_statx(a0, p, sx))
                 statx_remap(sx);
             if (r == 0 && cng_user_copyout((void *)a4, sx, sizeof sx) < 0)
                 return -EFAULT;
-        } else if (r == 0 && cng_g_fake_id && a4) {
-            statx_remap((void *)a4);
+        } else if (r == 0 && a4) {
+            statx_fix_symlink_size(a0, p, byfd, (void *)a4);
+            if (cng_g_fake_id)
+                statx_remap((void *)a4);
         }
         return r;
     }
@@ -5330,10 +5379,13 @@ static long dispatch_1(long nr, long a0, long a1, long a2, long a3, long a4,
                 cng_procfs_fix_fd((int)a0, sb);
             if (cng_g_l2s)
                 cng_l2s_fix_fd(a0, sb);
+            stat_fix_symlink_size(a0, "", 1, sb);
             if (cng_g_fake_id && !cng_procfs_owner(a0, "", sb))
                 stat_remap(sb);
             if (cng_user_copyout((void *)a1, sb, sizeof sb) < 0)
                 return -EFAULT;
+        } else if (r == 0 && a1) {
+            stat_fix_symlink_size(a0, "", 1, (void *)a1);
         }
         return r;
     }
