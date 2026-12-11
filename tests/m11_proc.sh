@@ -3,7 +3,7 @@
 # Two layers. First the dispatcher-level self-test (-t proctest), which needs no
 # seccomp and so runs anywhere. Then guest-shell scenarios under -R with a real
 # Alpine rootfs: those are the ones that would have caught a file describing
-# chroot-ng instead of the guest, since a shell reads them the way a real tool
+# xt_loader instead of the guest, since a shell reads them the way a real tool
 # does. Unlike M10 this is not differential against arm64chroot — the sibling
 # emulator synthesizes a plausibly different mount table (its own pseudo-mount
 # rows and mount IDs), so the assertions are structural instead.
@@ -38,12 +38,12 @@ check_contains "a /proc listing drops host pids, keeps guest ones" \
 check_contains "a host pid stays hidden through a /proc dirfd and its fd links" \
     "prochide: abs=-2 rel=-2 bare=-2 own=1 self=1 fdlink=-2 fdopen=-2 ownfd=1 -> OK" \
     "$(run -t dtest -r "$PT" prochide / 2>&1)"
-check_contains "cmdline is the guest argv, not the chroot-ng invocation" \
+check_contains "cmdline is the guest argv, not the xt_loader invocation" \
     "proctest cmdline: 24 bytes argv0=/bin/busybox -> OK" "$out"
 
 # ...and that has to hold when there is no registry at all. It is a shared table
 # and it can be missing (no memfd) or full; the fallback used to be the host
-# file, which for a guest process is the chroot-ng invocation that started it.
+# file, which for a guest process is the xt_loader invocation that started it.
 # We are the process being described, so the live stack answers on its own.
 # CNG_PROCREG_NONE=1 is the only way to reach the degraded tier on a working
 # host (same convention as CNG_SHM_FORCE_FILE).
@@ -72,7 +72,7 @@ check_contains "environ still answers from the live stack" \
 # environ and auxv intact), an unterminated environment empties the environ while
 # the cmdline still answers, and an unterminated auxv is dropped whole rather
 # than half-walked. What is never done is declining the snapshot and letting the
-# host file answer, since for a guest process that file is the chroot-ng
+# host file answer, since for a guest process that file is the xt_loader
 # invocation — the one answer that is certainly wrong.
 check_contains "a stack the guest has since rewritten answers, never faults" \
     "selfproc hostile-stack: bad-string=0,13,16 bad-envp=15,0,0 bad-auxv=15,13,0 -> OK" \
@@ -511,7 +511,7 @@ m11_sh() {
 }
 
 if [ "$m11_ready" -eq 1 ]; then
-    # The guest's own command line — the host file holds the chroot-ng argv.
+    # The guest's own command line — the host file holds the xt_loader argv.
     m11_sh "cmdline is the guest's own argv" "cat|/proc/self/cmdline|" \
         'cat /proc/self/cmdline | tr "\0" "|"'
 
@@ -600,7 +600,7 @@ if [ "$m11_ready" -eq 1 ]; then
         skip "overflowuid/overflowgid passthrough: the host cannot read them"
     fi
 
-    # comm is the guest program, not chroot-ng (PR_SET_NAME, not synthesis).
+    # comm is the guest program, not xt_loader (PR_SET_NAME, not synthesis).
     m11_sh "comm names the guest program" "busybox" 'cat /proc/self/comm'
 
     # What a synthesized fd says about itself. The shell's redirection is the

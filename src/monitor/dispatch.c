@@ -983,7 +983,7 @@ static int proc_magic(char *cur, size_t sz) {
 
     /* exe/cwd/root: substitute the guest-visible target that readlink(2)
      * reports (proc_self_fixup), so exec'ing or opening one lands where the
-     * guest expects. The host links point at chroot-ng itself (we never issue
+     * guest expects. The host links point at xt_loader itself (we never issue
      * a real execve) or at host paths, so following them is never right. This
      * covers another guest process too — its target comes from the registry —
      * while a host process never reaches here (the path layer hides it). */
@@ -1777,7 +1777,7 @@ int cng_fd_admit(int fd) {
  * loaded. Our own descriptors are all close-on-exec — the launcher's
  * close-on-exec ones did not survive the exec that started us, so at this
  * point the flag is ours alone — and are skipped, the directory being read
- * among them. One of the standard three that goes (`chroot-ng ... < /`) is
+ * among them. One of the standard three that goes (`xt_loader ... < /`) is
  * replaced by /dev/null rather than left closed, the way a setuid program
  * treats them: a program is entitled to find 0, 1 and 2 open, and the next
  * file it opens must not land on one of them. */
@@ -2656,7 +2656,7 @@ static int leaf_may_synth(const char *p) {
     /* Every name cng_procfs_open() can serve has to be here, or that name is
      * simply not synthesized when it arrives against a dirfd. "version" was
      * missing, and it is the one whose absence contradicts something else we
-     * fake: uname reported 6.1.0-chroot-ng while openat(dirfd_of_/proc,
+     * fake: uname reported 6.1.0-xt_loader while openat(dirfd_of_/proc,
      * "version") returned the host's real kernel, build host and compiler. */
     static const char *const leafs[] = {
         "cmdline", "environ",   "auxv",    "maps",   "mounts", "mountinfo",
@@ -3654,7 +3654,7 @@ static long kill_one(int pid, int sig) {
 /* kill(0), kill(-pgrp) and kill(-1) name processes by group or all at once,
  * and the kernel would signal host processes among them: the host shell or
  * pipeline the guest was started from shares its group (`trap 'kill 0' EXIT`
- * reached the script that ran chroot-ng), and kill(-1) — a shutdown script,
+ * reached the script that ran xt_loader), and kill(-1) — a shutdown script,
  * killall5 — reached every process of the user. So each one the view shows is
  * signalled in turn instead, and the answer is put together the way the kernel
  * puts it together (kill_something_info, __kill_pgrp_info):
@@ -4651,7 +4651,7 @@ static long dispatch_1(long nr, long a0, long a1, long a2, long a3, long a4,
          * back ENOENT (measured both ways). */
         if (nr == __NR_name_to_handle_at)
             deref = ((int)a4 & CNG_AT_SYMLINK_FOLLOW) != 0;
-        /* A read-only open of a /proc file that would describe chroot-ng
+        /* A read-only open of a /proc file that would describe xt_loader
          * instead of the guest is served from an in-memory copy of the guest
          * view (see procfs.c). */
         /* The name the :ro checks below ask the l2s question about: the

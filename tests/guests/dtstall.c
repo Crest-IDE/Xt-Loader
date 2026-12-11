@@ -1,6 +1,6 @@
 /* dtstall MS PROG ARGS... -- run PROG under ptrace, every thread of it, and
  * hold each de_thread request (a SIGSYS with si_code SI_DETHREAD, which only
- * chroot-ng's emulated execve sends) at its delivery for MS milliseconds
+ * xt_loader's emulated execve sends) at its delivery for MS milliseconds
  * before letting it through; every other signal goes through untouched (M6).
  *
  * The exec tells each sibling to die with that signal and waits for it to be

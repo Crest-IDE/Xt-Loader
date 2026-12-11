@@ -4,7 +4,7 @@
  * __clone on one too. The parent prints how each child ended.
  *
  * argv[1] is the program the exec'ing children run, and the exit status the
- * parent prints is that program's: chroot-ng gets a guest path, the kernel
+ * parent prints is that program's: xt_loader gets a guest path, the kernel
  * reference run the same file by its host name, so the two outputs must match
  * byte for byte. Everything a vfork child touches before it execs is the
  * parent's memory — here nothing but the exec itself and a fallback _exit, as

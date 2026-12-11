@@ -111,7 +111,7 @@ struct pt_tab {
 
 static struct pt_tab *g_tab;
 
-/* Per-task state. chroot-ng cannot use __thread: it runs on the guest's own
+/* Per-task state. xt_loader cannot use __thread: it runs on the guest's own
  * threads, whose TPIDR_EL0 belongs to the guest's libc, so a thread-local of
  * ours would be resolved against the guest's TLS block. Per-task state is
  * therefore a tid-keyed table, claimed lock-free exactly like the SIGSYS

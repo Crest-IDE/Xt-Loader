@@ -9,7 +9,7 @@
  * through /proc/self/fd/<dirfd>/..., which the resolver handed to the kernel
  * with the trailing components untouched. The launcher's own descriptors are
  * how such a dirfd used to arrive: leaked across the exec that started
- * chroot-ng, and inherited by the guest as they were.
+ * xt_loader, and inherited by the guest as they were.
  *
  * The last section is the same view by pid rather than by path: a process
  * /proc hides is ESRCH to process_vm_readv and pidfd_open as well, while a

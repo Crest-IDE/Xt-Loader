@@ -1,4 +1,4 @@
-# crest-chroot
+# xt_loader
 
 A high-performance, **ptrace-free** chroot and bind-mount emulation engine tailored specifically for [Crest-IDE](https://github.com/Crest-IDE/Crest-IDE) on Android (AArch64).
 
@@ -23,8 +23,8 @@ make
 ```
 
 Outputs:
-- `build/crest-chroot` — Standalone static executable.
-- `build/libcrest-chroot.so` — Packageable native library for Android APK `jniLibs`.
+- `build/xt_loader` — Standalone static executable.
+- `build/libxt_loader.so` — Packageable native library for Android APK `jniLibs`.
 
 ---
 
@@ -32,16 +32,16 @@ Outputs:
 
 ```sh
 # Run a program inside a guest rootfs with fake root (0:0)
-./build/crest-chroot -u /path/to/rootfs /bin/sh
+./build/xt_loader -u /path/to/rootfs /bin/sh
 
 # Bind host directories into guest paths (SRC:DST)
-./build/crest-chroot -u -b /sdcard:/sdcard /path/to/rootfs /bin/bash
+./build/xt_loader -u -b /sdcard:/sdcard /path/to/rootfs /bin/bash
 
 # Start in a specific guest working directory
-./build/crest-chroot -u -w /root /path/to/rootfs /bin/sh -l
+./build/xt_loader -u -w /root /path/to/rootfs /bin/sh -l
 
 # Check device and kernel compatibility
-./build/crest-chroot --probe
+./build/xt_loader --probe
 ```
 
 ---

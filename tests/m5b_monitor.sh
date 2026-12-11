@@ -14,7 +14,7 @@ check_contains "dispatch openat translated into rootfs" \
 # --- the rootfs argument itself ---------------------------------------------
 # It is a prefix, and every guest path is joined to it, so the two ways of
 # getting one that is not what the user typed both end somewhere they did not
-# ask for. An empty one is the identity — `chroot-ng "$ROOTFS" rm -rf /` with the
+# ask for. An empty one is the identity — `xt_loader "$ROOTFS" rm -rf /` with the
 # variable unset ran against the host root, silently. And one that did not fit
 # the 512-byte field was truncated, which lands mid-component: the guest was
 # rooted at a shorter path, or at one that is not a directory at all. (The
@@ -23,7 +23,7 @@ check_contains "dispatch openat translated into rootfs" \
 run "" /bin/true >/dev/null 2>&1
 check "an empty rootfs argument is refused" 2 $?
 check_contains "the empty rootfs is diagnosed, with the deliberate spelling" \
-    "chroot-ng: <rootfs> is empty (use '/' for the host root)" \
+    "xt_loader: <rootfs> is empty (use '/' for the host root)" \
     "$(run "" /bin/true 2>&1)"
 M5B_DEEP="$ROOT"
 while [ ${#M5B_DEEP} -lt 512 ]; do M5B_DEEP="$M5B_DEEP/dddddddddddddddddddd"; done
@@ -165,16 +165,16 @@ check_contains "debug logging still reports the real error" \
 
 # ...and an EMPTY CNG_DEBUG is off, as it is for every other CNG_* switch (the
 # two beside it in the same loop, and cng_broker_env, all require a non-empty
-# value). `CNG_DEBUG= chroot-ng ...` is how a shell clears a variable for one
+# value). `CNG_DEBUG= xt_loader ...` is how a shell clears a variable for one
 # command; it used to turn verbose logging on instead, onto the guest's own
 # stderr -- a stream package managers capture.
 # The knob is read by cng_run, so a real (here: failing) guest launch is what
 # drives it; the banner it stamps is the cheapest thing to look for.
-check_contains "CNG_DEBUG=1 does log" "[cng] chroot-ng" \
+check_contains "CNG_DEBUG=1 does log" "[cng] xt_loader" \
     "$(CNG_DEBUG=1 run "$ROOT" /nosuchprogram 2>&1)"
-check_absent "an empty CNG_DEBUG does not" "[cng] chroot-ng" \
+check_absent "an empty CNG_DEBUG does not" "[cng] xt_loader" \
     "$(CNG_DEBUG= run "$ROOT" /nosuchprogram 2>&1)"
-check_absent "and CNG_DEBUG=0 does not" "[cng] chroot-ng" \
+check_absent "and CNG_DEBUG=0 does not" "[cng] xt_loader" \
     "$(CNG_DEBUG=0 run "$ROOT" /nosuchprogram 2>&1)"
 
 # A name resolved relative to a real dirfd must be contained exactly like an
@@ -765,7 +765,7 @@ check_contains "io_uring is refused even from inside the gate" \
 check_contains "clone3 is refused so spawns use the converted clone path" \
     "bpftest clone3 is refused ENOSYS: ERRNO -> OK" "$out"
 # acct(2) names a file, and was the last path-bearing syscall in the table that
-# was neither trapped nor refused: unprivileged it is EPERM, but chroot-ng run
+# was neither trapped nor refused: unprivileged it is EPERM, but xt_loader run
 # as root would have pointed the machine's process accounting at whatever the
 # guest named. It cannot be translated either -- there is one such file per
 # machine, so re-rooting the name only files the host's records in the guest.

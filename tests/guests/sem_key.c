@@ -1,4 +1,4 @@
-/* A keyed semaphore set and message queue across two independent chroot-ng
+/* A keyed semaphore set and message queue across two independent xt_loader
  * invocations, to pin the sem/msg namespace's scope (tests/m20_sysvipc.sh).
  *
  * The counterpart to shm_key.c, and the one part of this milestone with nothing

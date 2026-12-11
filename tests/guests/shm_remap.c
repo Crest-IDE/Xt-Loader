@@ -14,7 +14,7 @@
  *     and can never be detached.
  *
  * This is a host-native differential, not a qemu one. Measured with no
- * chroot-ng in the picture: qemu-aarch64 answers the partial case with
+ * xt_loader in the picture: qemu-aarch64 answers the partial case with
  * nattch 0 and the whole range unmapped, where the kernel keeps nattch and
  * leaves the tail — qemu tracks attachments in a table of its own keyed by
  * start address and detaches the whole recorded region, which is the same

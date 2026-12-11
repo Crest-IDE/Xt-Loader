@@ -283,7 +283,7 @@ else
         "m14 a group-writable \$TMPDIR leaves the guest no /dev/shm" \
         "no-shm" "$got"
     check_contains "m14 ...and a warning says so" \
-        "chroot-ng: warning: no temp directory can stand in for the /dev/shm" \
+        "xt_loader: warning: no temp directory can stand in for the /dev/shm" \
         "$got"
     check_contains "m14 ...naming \$TMPDIR and why it was passed over" \
         "\$TMPDIR=$M14T is group- or world-writable and not sticky" "$got"

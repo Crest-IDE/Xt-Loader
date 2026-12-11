@@ -77,7 +77,7 @@ struct cng_loaded {
 #define CNG_LOAD_ETOOBIG  -5  /* too many phdrs / interp too long */
 #define CNG_LOAD_EEXEC    -6  /* anon mprotect(RX) denied — retry file-backed */
 #define CNG_LOAD_EACCES   -7  /* not a regular file, or no execute bit at all */
-#define CNG_LOAD_ECLOBBER -8  /* ET_EXEC span covers chroot-ng's own image */
+#define CNG_LOAD_ECLOBBER -8  /* ET_EXEC span covers xt_loader's own image */
 #define CNG_LOAD_EINTERP  -9  /* PT_INTERP names a path the file does not hold */
 #define CNG_LOAD_EINVAL  -10  /* a PT_LOAD the kernel refuses with -EINVAL: a
                                * file part longer than its memory part, or one

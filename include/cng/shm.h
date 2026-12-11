@@ -5,7 +5,7 @@
  * Android denies all four syscalls (they are not on the app seccomp allow-list
  * and SELinux forbids the class), so a guest that uses them — anything built
  * against a stock libc's shm functions, PostgreSQL, X clients, dpkg's own
- * plumbing — dies on the first call. chroot-ng serves them instead, without
+ * plumbing — dies on the first call. xt_loader serves them instead, without
  * ever issuing a host SysV IPC syscall and without needing /dev/shm: the
  * per-namespace broker daemon (broker.h) is the authoritative registry and owns
  * each segment's backing fd, and shmat maps that fd MAP_SHARED into this

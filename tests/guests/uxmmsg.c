@@ -15,7 +15,7 @@
  *            per-rootfs tag has to be invisible on readback here too.
  *
  * Output is byte-comparable, so the same binary can be diffed between a run
- * under chroot-ng and a run straight under qemu.
+ * under xt_loader and a run straight under qemu.
  */
 #define _GNU_SOURCE
 #include <arpa/inet.h>

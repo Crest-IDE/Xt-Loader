@@ -4,8 +4,8 @@
  * identity into, so any other guest process can be told apart from a host one
  * and described in guest terms.
  *
- * chroot-ng never issues a real execve, so the kernel's own record of a guest
- * process still describes the chroot-ng invocation that started it: its
+ * xt_loader never issues a real execve, so the kernel's own record of a guest
+ * process still describes the xt_loader invocation that started it: its
  * /proc/<pid>/cmdline is our argv, its environ is our exec-time environment,
  * and its exe/cwd links name host paths. Each process therefore publishes the
  * guest view of itself here (argv, environ, auxv, exe, cwd) and procfs.c serves

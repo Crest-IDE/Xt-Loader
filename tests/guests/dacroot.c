@@ -2,7 +2,7 @@
  *
  * Root creates and removes names in a directory whose mode forbids writing it,
  * opens a file for an access its mode refuses, and searches a directory with
- * no x bit. A fake root (-u) is the real uid underneath, so chroot-ng lends
+ * no x bit. A fake root (-u) is the real uid underneath, so xt_loader lends
  * the owner bits for the one call the host refused and puts them back. Run as
  * real root, this program prints what the kernel lets root do; under -u it
  * must print the same, mode for mode, which includes the modes being back

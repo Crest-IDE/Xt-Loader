@@ -1,6 +1,6 @@
 /* ptrace(2) protocol exerciser — the differential guest for tests/m18_ptrace.sh.
  *
- * The same source is built twice: as an AArch64 guest run under chroot-ng, and
+ * The same source is built twice: as an AArch64 guest run under xt_loader, and
  * for the host, run directly against the real kernel's ptrace. The two runs must
  * print the same lines, so everything printed here is protocol — stop kinds,
  * wait statuses, event codes, exit codes — and never an address, a pid or a
@@ -505,7 +505,7 @@ static int sc_sysinfo(void) {
 }
 
 /* What a tracer reads out of a path-bearing syscall's arguments. Under
- * chroot-ng the syscall is about to be translated into the rootfs, so this is
+ * xt_loader the syscall is about to be translated into the rootfs, so this is
  * where a host path would leak into the trace — the tracer must see the string
  * the guest itself passed, and the result the guest itself gets. */
 static int sc_patharg(void) {
@@ -1630,7 +1630,7 @@ static int sc_fpregs(void) {
  * the stop; x86-64 after it, so there it is still past the instruction), and
  * when the stop ends the call is made again — with whatever the tracer left in
  * the registers. It did not look like that here: a call the emulation was
- * making for the thread showed chroot-ng's own pc and sp; one made in the
+ * making for the thread showed xt_loader's own pc and sp; one made in the
  * SIGSYS handler could not be stopped at all until it returned, the attach
  * hanging meanwhile; and the kick that does the stopping ended the call with
  * EINTR instead of letting it restart.
@@ -1884,7 +1884,7 @@ static int sc_blockspin(const char *self) {
 
 /* Tasks a tracee makes after the attach, which the tracer does not follow:
  * a thread (no PTRACE_O_TRACECLONE) and a fork child (no TRACEFORK). The
- * kernel runs both as any untraced task. chroot-ng's tracee filter traps every
+ * kernel runs both as any untraced task. xt_loader's tracee filter traps every
  * call, and a thread's clone and a fork both hand it on, but not the record
  * that says the task carries it: every call the dispatcher does not handle
  * itself (sched_yield, getpid, write) came back ENOSYS in the new task. Each

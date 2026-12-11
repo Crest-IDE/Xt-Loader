@@ -4,7 +4,7 @@
  * required; there is no syscall behind it and no kernel object other than the
  * file. So a guest gets working POSIX shm exactly when it has a writable
  * /dev/shm — which on Android it does not, there being no such directory on the
- * host at all. chroot-ng serves one from under $TMPDIR there, and this is the
+ * host at all. xt_loader serves one from under $TMPDIR there, and this is the
  * program that says whether a real libc agrees.
  *
  * Everything is done twice over: created and mapped, then reopened *by name*

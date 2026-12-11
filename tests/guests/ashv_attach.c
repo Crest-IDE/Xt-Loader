@@ -1,6 +1,6 @@
 /* A Termux process attaching a guest's segment, for the libandroid-shmem leg
  * (tests/m12_shm.sh). Built against Termux's libandroid-shmem and run outside
- * chroot-ng: its shmat is the one Termux's X servers make (termux-x11 embeds a
+ * xt_loader: its shmat is the one Termux's X servers make (termux-x11 embeds a
  * copy, Xvfb and Xvnc link it), so this is the consumer itself rather than a
  * reading of its protocol. Reads what the guest stored, makes the IPC_STAT an
  * X server makes next, writes a reply and detaches.

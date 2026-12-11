@@ -3,7 +3,7 @@
  * DONTUNMAP moves the pages and leaves the old range mapped, so the next touch
  * of it faults in whatever backs it: the file's bytes for a file mapping,
  * zero-fill for anonymous memory. A kernel exec maps the image from the file;
- * chroot-ng's loader copies it into anonymous memory, and V8 — moving its
+ * xt_loader's loader copies it into anonymous memory, and V8 — moving its
  * embedded builtins out of the text of the binary that carries them, then
  * CHECKing that the first word reads the same at both addresses — died of
  * the difference. The image has to move as the file mapping it stands in for.

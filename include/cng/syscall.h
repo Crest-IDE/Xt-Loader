@@ -2,7 +2,7 @@
 /* Copyright 2026 Sylirre */
 /* Raw syscall layer for AArch64.
  *
- * Every syscall chroot-ng issues goes through the single out-of-line gate
+ * Every syscall xt_loader issues goes through the single out-of-line gate
  * cng_syscall6() (see src/rt/gate.S).  The gate is the ONLY place in the
  * program that contains an `svc #0` instruction.  This matters for the
  * seccomp/SIGSYS milestone: the BPF filter allows any syscall whose

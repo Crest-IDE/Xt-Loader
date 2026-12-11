@@ -61,7 +61,7 @@ static const char *load_err(int rc) {
     case CNG_LOAD_EACCES:
         return "not a regular file, or not executable";
     case CNG_LOAD_ECLOBBER:
-        return "fixed load address overlaps chroot-ng's own image";
+        return "fixed load address overlaps xt_loader's own image";
     case CNG_LOAD_EINTERP:
         return "PT_INTERP names a path the file does not hold";
     case CNG_LOAD_EINVAL:
@@ -143,27 +143,27 @@ static void build_guest_env(char *const *env_set, int ne, char **host,
  * Returns 0, or -1 with a diagnostic. */
 static int set_workdir(struct cng_fs *fs, const char *wd) {
     if (!*wd) {   /* "" would join to the cwd; chdir("") is ENOENT */
-        cng_dprintf(2, "crest-chroot: --work-dir: empty path\n");
+        cng_dprintf(2, "xt_loader: --work-dir: empty path\n");
         return -1;
     }
     char host[CNG_PATH_MAX];
     if (cng_resolve(wd, 1, host, sizeof host) != 0) {
-        cng_dprintf(2, "crest-chroot: --work-dir '%s': cannot resolve\n", wd);
+        cng_dprintf(2, "xt_loader: --work-dir '%s': cannot resolve\n", wd);
         return -1;
     }
     char st[128];   /* struct stat, aarch64 */
     long r = cng_pin_fstatat(host, st, 0);
     if (r == -ENOENT) {
-        cng_dprintf(2, "crest-chroot: --work-dir '%s': not found\n", wd);
+        cng_dprintf(2, "xt_loader: --work-dir '%s': not found\n", wd);
         return -1;
     }
     if (r != 0) {
-        cng_dprintf(2, "crest-chroot: --work-dir '%s': cannot stat (errno %d)\n",
+        cng_dprintf(2, "xt_loader: --work-dir '%s': cannot stat (errno %d)\n",
                     wd, (int)-r);
         return -1;
     }
     if ((*(unsigned *)(st + ST_MODE_OFF) & CNG_S_IFMT) != CNG_S_IFDIR) {
-        cng_dprintf(2, "crest-chroot: --work-dir '%s': not a directory\n", wd);
+        cng_dprintf(2, "xt_loader: --work-dir '%s': not a directory\n", wd);
         return -1;
     }
     /* The guest-side name of what we resolved: absolute and symlink-free by
@@ -173,7 +173,7 @@ static int set_workdir(struct cng_fs *fs, const char *wd) {
     char guest[CNG_PATH_MAX];
     if (cng_fs_untranslate(fs, host, guest, sizeof guest) != 0 &&
         cng_fs_abscanon(fs, wd, guest, sizeof guest) != 0) {
-        cng_dprintf(2, "crest-chroot: --work-dir '%s': path too long\n", wd);
+        cng_dprintf(2, "xt_loader: --work-dir '%s': path too long\n", wd);
         return -1;
     }
     /* The real cwd first, and its failure is the whole answer: a relative path
@@ -185,7 +185,7 @@ static int set_workdir(struct cng_fs *fs, const char *wd) {
      * under --fake-id the guest believes it is root while the kernel does not. */
     long r2 = sys_chdir(host);
     if (r2 != 0) {
-        cng_dprintf(2, "crest-chroot: --work-dir '%s': cannot enter (errno %d)\n",
+        cng_dprintf(2, "xt_loader: --work-dir '%s': cannot enter (errno %d)\n",
                     wd, (int)-r2);
         return -1;
     }
@@ -234,7 +234,7 @@ int cng_run(const char *rootfs, const char *libprefix, const char *workdir,
     for (char **e = envp; e && *e; e++) {
         /* An empty value is off, as it is for the two knobs below and for
          * cng_broker_env, which every other CNG_* switch goes through. Without
-         * the test, `CNG_DEBUG= chroot-ng ...` — how a shell clears a variable
+         * the test, `CNG_DEBUG= xt_loader ...` — how a shell clears a variable
          * for one command — turned verbose logging ON, onto the guest's own
          * stderr, which is a stream package managers capture and log. */
         if (!strncmp(*e, "CNG_DEBUG=", 10) && (*e)[10] != '\0' &&
@@ -294,7 +294,7 @@ int cng_run(const char *rootfs, const char *libprefix, const char *workdir,
     /* Stamp the build: this tree is copied to test devices by hand, so a trace
      * has to be able to say whether it came from the build you just made. */
     if (cng_g_debug)
-        cng_dprintf(2, "[cng] crest-chroot %s (built %s %s)\n", CNG_VERSION,
+        cng_dprintf(2, "[cng] xt_loader %s (built %s %s)\n", CNG_VERSION,
                     __DATE__, __TIME__);
 
     /* The environment the guest will see, built from -E/--env plus TERM /
@@ -315,13 +315,13 @@ int cng_run(const char *rootfs, const char *libprefix, const char *workdir,
      * the guest at an ancestor of the tree that was named — or, since the cut
      * lands mid-component, at a path that is not a directory at all. */
     if (cng_fs_init(&g_fs, rootfs) != 0) {
-        cng_dprintf(2, "crest-chroot: rootfs '%s': path too long (max %d)\n",
+        cng_dprintf(2, "xt_loader: rootfs '%s': path too long (max %d)\n",
                     rootfs, (int)sizeof g_fs.rootfs - 1);
         return 2;
     }
     for (int j = 0; j < nb; j++)
         if (cng_fs_add_bind(&g_fs, bind_g[j], bind_h[j], bind_ro[j]) != 0) {
-            cng_dprintf(2, "crest-chroot: --bind '%s:%s': path too long\n",
+            cng_dprintf(2, "xt_loader: --bind '%s:%s': path too long\n",
                         bind_h[j], bind_g[j]);
             return 2;
         }
@@ -351,7 +351,7 @@ int cng_run(const char *rootfs, const char *libprefix, const char *workdir,
                      ? sys_chdir(rhost)
                      : -ENAMETOOLONG;
         if (r != 0) {
-            cng_dprintf(2, "crest-chroot: rootfs '%s': cannot enter (errno %d)\n",
+            cng_dprintf(2, "xt_loader: rootfs '%s': cannot enter (errno %d)\n",
                         rootfs, (int)-r);
             return 1;
         }
@@ -391,14 +391,14 @@ int cng_run(const char *rootfs, const char *libprefix, const char *workdir,
      * the host file. */
     char host_prog[CNG_PATH_MAX];
     if (cng_resolve(prog_guest, 1, host_prog, sizeof host_prog) != 0) {
-        cng_dprintf(2, "crest-chroot: cannot resolve %s\n", prog_guest);
+        cng_dprintf(2, "xt_loader: cannot resolve %s\n", prog_guest);
         return 1;
     }
     /* /proc/self/exe (and the comm derived from it) for the initial program. It
      * was <program> verbatim, while a real kernel reports the absolute,
      * symlink-resolved path of the image it actually loaded — and glibc does not
      * merely tolerate that, it asserts the leading '/' in _dl_get_origin, so a
-     * relative <program> ("chroot-ng / build/tests/hello") aborted the guest
+     * relative <program> ("xt_loader / build/tests/hello") aborted the guest
      * before main. The host path we just resolved, untranslated back into the
      * guest view, is absolute and symlink-resolved by construction, and it is the
      * same derivation the emulated execve uses for every program after this one
@@ -446,7 +446,7 @@ int cng_run(const char *rootfs, const char *libprefix, const char *workdir,
     struct cng_loaded prog;
     int rc = cng_load_elf(host_prog, 0, &prog);
     if (rc != CNG_LOAD_OK) {
-        cng_dprintf(2, "crest-chroot: cannot load %s (%s): %s\n", prog_guest,
+        cng_dprintf(2, "xt_loader: cannot load %s (%s): %s\n", prog_guest,
                     host_prog, load_err(rc));
         return 1;
     }
@@ -460,7 +460,7 @@ int cng_run(const char *rootfs, const char *libprefix, const char *workdir,
             ip = join2(ipath, sizeof ipath, libprefix, prog.interp);
             if (!ip) {
                 cng_dprintf(2,
-                            "crest-chroot: interpreter path is too long: %s + %s\n",
+                            "xt_loader: interpreter path is too long: %s + %s\n",
                             libprefix, prog.interp);
                 return 1;
             }
@@ -471,7 +471,7 @@ int cng_run(const char *rootfs, const char *libprefix, const char *workdir,
 
         int rc2 = cng_load_elf(ip, 0, &interp);
         if (rc2 != CNG_LOAD_OK) {
-            cng_dprintf(2, "crest-chroot: cannot load interpreter %s: %s\n", ip,
+            cng_dprintf(2, "xt_loader: cannot load interpreter %s: %s\n", ip,
                         load_err(rc2));
             return 1;
         }
@@ -483,7 +483,7 @@ int cng_run(const char *rootfs, const char *libprefix, const char *workdir,
         entry = prog.entry;
     }
     if (!sp) {
-        cng_dprintf(2, "crest-chroot: argument list too long\n");
+        cng_dprintf(2, "xt_loader: argument list too long\n");
         return 1;
     }
     /* The first generation. Nothing is retired here — there is no program being
@@ -548,7 +548,7 @@ int cng_run(const char *rootfs, const char *libprefix, const char *workdir,
          * warning says exactly that, so a run that goes on does so knowing. */
         if (mrc < 0 && !cng_g_rewrite) {
             cng_dprintf(2,
-                        "crest-chroot: cannot install the seccomp monitor (errno %d)"
+                        "xt_loader: cannot install the seccomp monitor (errno %d)"
                         " and nothing else would intercept the guest's syscalls:"
                         " not entering it\n"
                         "           (seccomp is inert under qemu-user and needs a"
@@ -560,7 +560,7 @@ int cng_run(const char *rootfs, const char *libprefix, const char *workdir,
         }
         if (mrc < 0)
             cng_dprintf(2,
-                        "crest-chroot: warning: could not install the seccomp"
+                        "xt_loader: warning: could not install the seccomp"
                         " monitor (errno %d); only the svc sites -R rewrote are"
                         " intercepted\n"
                         "           (code in a library the guest's ld.so maps"
@@ -579,7 +579,7 @@ int cng_run(const char *rootfs, const char *libprefix, const char *workdir,
         const char *shm_why = cng_dev_shm_missing();
         if (shm_why)
             cng_dprintf(2,
-                        "crest-chroot: warning: no temp directory can stand in for"
+                        "xt_loader: warning: no temp directory can stand in for"
                         " the /dev/shm this host lacks, so the guest has none"
                         " (shm_open and sem_open fail)\n"
                         "           %s%s\n"

@@ -2,7 +2,7 @@
  * and gid setters go (M84): it traps setuid, setgid, setreuid, setregid,
  * setresgid, setfsuid, setfsgid and setgroups (bionic's
  * SECCOMP_BLOCKLIST_APP.TXT) and allows the rest, setresuid included. Started
- * outside chroot-ng, so the monitor finds the filter already in place, as it
+ * outside xt_loader, so the monitor finds the filter already in place, as it
  * does on a device, and has to measure it.
  *
  * Where no filter can be installed (qemu-user) it says SKIP instead. */

@@ -1,4 +1,4 @@
-/* Keyed segment across two independent chroot-ng invocations, to pin down the
+/* Keyed segment across two independent xt_loader invocations, to pin down the
  * shm namespace's scope (tests/m12_shm.sh).
  *
  * By default a namespace is per invocation: a segment one launch creates by key

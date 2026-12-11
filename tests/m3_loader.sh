@@ -1,7 +1,7 @@
 # M3 loader tests (sourced by tests/run.sh). Builds a guest with whatever AArch64
 # toolchain this host has (tests/lib.sh picked it, and the link mode it proved
 # works: static-PIE where possible, plain static, else dynamic on bionic) and
-# runs it through `chroot-ng`. The rootfs is "/" throughout, so a dynamically
+# runs it through `xt_loader`. The rootfs is "/" throughout, so a dynamically
 # linked guest still finds its interpreter at a real host path.
 echo "== M3: ul_exec loader ($GUEST_LD_DESC guest) =="
 
@@ -48,7 +48,7 @@ fi
 # itself, then re-execs itself, so the stack an emulated execve builds is held
 # to the same shape — under -R, since the rewrite tier is what reaches the
 # guest's own execve on every host, qemu-user's inert filter included. The
-# guest is run without chroot-ng first, so its idea of the layout is the host
+# guest is run without xt_loader first, so its idea of the layout is the host
 # loader's.
 if guest_cc_report "$GDIR/argvlayout" tests/guests/argvlayout.c; then
     al="$PWD/$GDIR/argvlayout"
@@ -65,7 +65,7 @@ if guest_cc_report "$GDIR/argvlayout" tests/guests/argvlayout.c; then
         "layout: ok argc=5 envc=2" "$out"
 fi
 
-# Fixed-address non-PIE guest (ET_EXEC @ 0x400000, e.g. gcc's cc1). chroot-ng is
+# Fixed-address non-PIE guest (ET_EXEC @ 0x400000, e.g. gcc's cc1). xt_loader is
 # linked high (0x1000000000) precisely so MAP_FIXED-loading such a guest at
 # 0x400000 doesn't overwrite our own monitor; verify it loads and runs (both the
 # anon and file-backed paths, since the collision is in the fixed mapping).
@@ -194,7 +194,7 @@ check_contains "...each refusal being the errno the kernel gives" \
     "$(run -t elfinterp 2>&1)"
 
 # An ET_EXEC goes down MAP_FIXED at its link-time vaddr, and the monitor lives
-# in the same address space: a vaddr reaching chroot-ng's own image maps the
+# in the same address space: a vaddr reaching xt_loader's own image maps the
 # guest over the loader that is running. That is the 0x400000/cc1 crash the
 # 64 GiB relocation moved out of the way of — but p_vaddr is a field in a file,
 # so the collision is refused outright now. `-t imgtest` builds the three
@@ -210,7 +210,7 @@ check_contains "...each refusal being the errno the kernel gives" \
 # MAP_FIXED alike, so an ET_EXEC whose span ends exactly where a mapping of
 # ours begins is refused with -R on and loads with it off.
 out=$(run -t imgtest 2>&1); rc=$?
-check "an ET_EXEC whose span covers chroot-ng's own image is refused" 0 $rc
+check "an ET_EXEC whose span covers xt_loader's own image is refused" 0 $rc
 check_contains "...before anything is mapped, and only for the overlap" \
     "exec-over=-8 intact=1 exec-below=0 dyn-hint=0" "$out"
 check_contains "...and so is one over any other mapping of the monitor's" \

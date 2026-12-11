@@ -2,7 +2,7 @@
  *
  * Every readback call reports the address's UNtruncated length while copying
  * only as much as the caller's buffer holds ("fromlen shall refer to the value
- * before truncation", 1003.1g). Under chroot-ng the kernel's answer is a HOST
+ * before truncation", 1003.1g). Under xt_loader the kernel's answer is a HOST
  * address, so a short buffer left the emulation a truncated host path plus a
  * length describing bytes that were never written — and translating that in the
  * guest's own buffer both read past it and wrote the shortened guest path back

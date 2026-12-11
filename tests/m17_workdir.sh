@@ -46,13 +46,13 @@ run -w "" / /no-such-program >/dev/null 2>&1
 check "an empty -w path is refused" 1 $?
 out=$(run -w "" / /no-such-program 2>&1)
 check_contains "the empty -w path is diagnosed" \
-    "chroot-ng: --work-dir: empty path" "$out"
+    "xt_loader: --work-dir: empty path" "$out"
 
 run -w /no/such/directory / /no-such-program >/dev/null 2>&1
 check "a nonexistent -w path is refused" 1 $?
 out=$(run -w /no/such/directory / /no-such-program 2>&1)
 check_contains "the nonexistent -w path is diagnosed" \
-    "chroot-ng: --work-dir '/no/such/directory': not found" "$out"
+    "xt_loader: --work-dir '/no/such/directory': not found" "$out"
 
 run -w "$M17W/a/b/marker" / /no-such-program >/dev/null 2>&1
 check "a -w path naming a regular file is refused" 1 $?
@@ -76,7 +76,7 @@ else
     check "a -w path that cannot be entered is refused" 1 $?
     out=$(run -u 0:0 -w /sealed "$M17W" /no-such-program 2>&1)
     check_contains "the unenterable -w path is diagnosed with its errno" \
-        "chroot-ng: --work-dir '/sealed': cannot enter (errno 13)" "$out"
+        "xt_loader: --work-dir '/sealed': cannot enter (errno 13)" "$out"
     chmod 0755 "$M17W/sealed"
 fi
 
@@ -90,7 +90,7 @@ run -R /no-such-rootfs -b "$M17W:/x" /x/no-such-program >/dev/null 2>&1
 check "a rootfs that is not there is refused" 1 $?
 out=$(run -R /no-such-rootfs -b "$M17W:/x" /x/no-such-program 2>&1)
 check_contains "the missing rootfs is diagnosed with its errno" \
-    "chroot-ng: rootfs '/no-such-rootfs': cannot enter (errno 2)" "$out"
+    "xt_loader: rootfs '/no-such-rootfs': cannot enter (errno 2)" "$out"
 if [ "$(id -u)" = 0 ]; then
     skip "a rootfs that cannot be entered is refused: running as root, mode 0000 is still enterable"
 else
@@ -100,7 +100,7 @@ else
     check "a rootfs that cannot be entered is refused" 1 $?
     out=$(run -R -u 0:0 "$M17W/sealed" /no-such-program 2>&1)
     check_contains "the unenterable rootfs is diagnosed with its errno" \
-        "chroot-ng: rootfs '$M17W/sealed': cannot enter (errno 13)" "$out"
+        "xt_loader: rootfs '$M17W/sealed': cannot enter (errno 13)" "$out"
     chmod 0755 "$M17W/sealed"
 fi
 
@@ -199,7 +199,7 @@ else
     # the bound $PREFIX), where the oracle would spell the cwd as the bind.
     M17W=$(cng_outside_binds "$M17W")
     # m17w_diff <desc> <args...> — the same invocation both sides, stdout
-    # compared whole. chroot-ng needs -R for translation on a cross host; the
+    # compared whole. xt_loader needs -R for translation on a cross host; the
     # oracle emulates every instruction and needs nothing.
     m17w_diff() {
         _d=$1

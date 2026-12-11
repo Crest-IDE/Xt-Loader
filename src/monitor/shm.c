@@ -4,7 +4,7 @@
  *
  * Ported from arm64chroot's src/sys_ipc.c. The broker daemon (broker.c) is the
  * authoritative registry and owns each segment's backing fd; this file is the
- * client that drives it and does the mapping. Because chroot-ng runs the guest
+ * client that drives it and does the mapping. Because xt_loader runs the guest
  * in its own address space, an attach is an ordinary MAP_SHARED mmap of the fd
  * the broker hands over, and the fd is closed immediately afterwards — a
  * process holds a segment only as a mapping, never as a descriptor the guest
@@ -254,7 +254,7 @@ static long do_shmat(s32 shmid, u64 shmaddr, s32 shmflg) {
                ((shmflg & CNG_SHM_EXEC) ? CNG_PROT_EXEC : 0);
 
     /* SHM_REMAP is MAP_FIXED, and the monitor lives in the guest's own address
-     * space: an attach placed over chroot-ng's image, a scratch stack or one of
+     * space: an attach placed over xt_loader's image, a scratch stack or one of
      * its registries would replace the code or the state that is running the
      * attach. The kernel has no such range to protect, so there is no errno to
      * copy — EINVAL is what shmat already answers for an address it will not

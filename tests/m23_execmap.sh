@@ -1,6 +1,6 @@
 # M23: mmap(PROT_EXEC) of a file the host refuses (sourced by tests/run.sh).
 #
-# chroot-ng's loader defeats a noexec mount by reading a guest image with pread
+# xt_loader's loader defeats a noexec mount by reading a guest image with pread
 # and mapping it anonymously — but a dynamic guest's libraries are mapped by the
 # guest's OWN ld.so, which asks for PROT_EXEC straight from the file. On a true
 # MNT_NOEXEC mount the kernel refuses that and every dynamically linked guest
@@ -66,7 +66,7 @@ else
 
     out=$(CNG_MMAP_FORCE_ANON=1 xmrun -R "$XMR" /bin/readfile 2>/dev/null); rc=$?
     check "a dynamic guest starts with every library mapped from a copy" 0 $rc
-    # The guest's open() is libc's, in a library chroot-ng never loaded itself.
+    # The guest's open() is libc's, in a library xt_loader never loaded itself.
     # Reaching the rootfs means the copy carried the code AND that its svc sites
     # were rewritten — the coverage -R had no way to get before.
     check_contains "...and its libc openat is translated into the rootfs" \

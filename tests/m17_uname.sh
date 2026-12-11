@@ -11,8 +11,8 @@ UR=$(mktemp -d)
 out=$(run -t dtest -r "$UR" uname / 2>&1)
 check "uname rc" 0 $?
 check_contains "release is the fixed identity, not the host's" \
-    "rel=6.1.0-chroot-ng" "$out"
-check_contains "version string is fixed too" "ver=#1 SMP chroot-ng" "$out"
+    "rel=6.1.0-xt_loader" "$out"
+check_contains "version string is fixed too" "ver=#1 SMP xt_loader" "$out"
 check_contains "sysname and machine describe the guest ABI" \
     "sys=Linux" "$out"
 check_contains "machine is aarch64" "mach=aarch64" "$out"
@@ -31,20 +31,20 @@ check_contains "no host bytes survive past a faked field's terminator" \
 
 vout=$(run -t dtest -r "$UR" open /proc/version 2>&1)
 check_contains "/proc/version repeats the same release" \
-    "Linux version 6.1.0-chroot-ng" "$vout"
-check_contains "...and the same version string" "#1 SMP chroot-ng" "$vout"
+    "Linux version 6.1.0-xt_loader" "$vout"
+check_contains "...and the same version string" "#1 SMP xt_loader" "$vout"
 check_absent "the host release does not leak through /proc/version" \
     "$(uname -r 2>/dev/null || echo IMPOSSIBLE)" "$vout"
 
 # ...and named against a /proc dirfd, which is the other way a program spells
 # it. The dirfd-relative pre-filter lists the names worth resolving and omitted
 # this one, so the open fell through to the host file: uname said
-# 6.1.0-chroot-ng while openat(dirfd, "version") returned the host's real
+# 6.1.0-xt_loader while openat(dirfd, "version") returned the host's real
 # kernel, its build host and its compiler — the exact contradiction faking both
 # of them exists to avoid, plus a device fingerprint.
 vout=$(run -t dtest -r "$UR" atrel /proc version 2>&1)
 check_contains "a dirfd-relative /proc/version is synthesized too" \
-    "Linux version 6.1.0-chroot-ng" "$vout"
+    "Linux version 6.1.0-xt_loader" "$vout"
 check_absent "...and leaks no host release either" \
     "$(uname -r 2>/dev/null || echo IMPOSSIBLE)" "$vout"
 rm -rf "$UR"

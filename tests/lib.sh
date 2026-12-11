@@ -1,9 +1,9 @@
-# chroot-ng test harness — platform layer (sourced first by tests/run.sh).
+# xt_loader test harness — platform layer (sourced first by tests/run.sh).
 #
 # The suite has to run on three hosts, and every difference between them is
 # resolved here rather than inside the milestone scripts:
 #
-#   Linux x86_64      cross-built binary; chroot-ng and every AArch64 guest run
+#   Linux x86_64      cross-built binary; xt_loader and every AArch64 guest run
 #                     under qemu-aarch64.  qemu-user does not apply a guest's
 #                     seccomp filter, so the SIGSYS tier is INERT there and the
 #                     -R (svc-rewriting) tier is what carries translation.
@@ -15,7 +15,7 @@
 #
 # What the milestone scripts get from here:
 #
-#   run / run_t          run $BIN (chroot-ng), optionally under a timeout
+#   run / run_t          run $BIN (xt_loader), optionally under a timeout
 #   emu / emu_t          run any other AArch64 program the same way
 #   guest_cc OUT SRC     build a tests/guests/*.c program; rc 2 = no toolchain
 #   GUEST_BINDS          -b args a dynamic guest needs inside a fresh rootfs
@@ -37,7 +37,7 @@ pass=${pass:-0}
 fail=${fail:-0}
 skipped=${skipped:-0}
 
-BIN="${BIN:-build/chroot-ng}"
+BIN="${BIN:-build/xt_loader}"
 
 have() { command -v "$1" >/dev/null 2>&1; }
 
@@ -78,7 +78,7 @@ emu_t() {
 # answers" in a differential. Termux preloads libtermux-exec into every process,
 # and it wraps execve: the exec probes of a reference run answered EACCES for a
 # path the kernel calls ENOTDIR or ENOENT, which is the shim's verdict and not
-# the kernel's. A guest under chroot-ng never carries the preload (its
+# the kernel's. A guest under xt_loader never carries the preload (its
 # environment is the one it was given), so the reference is run without it.
 kref() { env -u LD_PRELOAD "$@"; }
 
@@ -163,7 +163,7 @@ cng_detect_host() {
 
 # ---- guest toolchain ------------------------------------------------------
 # The milestone scripts build small AArch64 programs (tests/guests/*.c) to drive
-# chroot-ng as a real guest would. Which compiler that is, and whether it can
+# xt_loader as a real guest would. Which compiler that is, and whether it can
 # link statically, is entirely host-dependent — so probe rather than assume, and
 # prove the result by running it.
 
@@ -254,7 +254,7 @@ cng_try_guest_ld() {
 
 # A dynamically linked guest resolves its ELF interpreter and libraries through
 # the guest view, so a synthetic rootfs holding nothing but the binary cannot
-# start it — chroot-ng reports "cannot load interpreter <rootfs>/lib/ld-...".
+# start it — xt_loader reports "cannot load interpreter <rootfs>/lib/ld-...".
 # Expose the host directories the loader needs at the same guest paths. (Only for
 # rootfs the suite builds itself — never for a real Alpine/Debian tree, which
 # ships its own.) Preset GUEST_BINDS in the environment for an unusual layout.
@@ -282,7 +282,7 @@ cng_guest_binds() {
 # it finds, and a rootfs that sits inside a directory $GUEST_BINDS exposes is then
 # spelled as the bind: Termux's $TMPDIR is inside $PREFIX, which is bound for the
 # linker, so the oracle's getcwd answered "/data/data/.../tmp.X/a/b" for a guest
-# whose cwd is /a/b — chroot-ng answers /a/b there, as the kernel's chroot would,
+# whose cwd is /a/b — xt_loader answers /a/b there, as the kernel's chroot would,
 # so the reference is the one at fault. Prints DIR itself when no bind contains it;
 # otherwise DIR is moved under $HOME, where none does, and the new name is
 # printed. Callers re-point their variable and clean up as before.
@@ -379,7 +379,7 @@ guest_cc_report() {
     return 1
 }
 
-# ---- chroot-ng capabilities on THIS host ----------------------------------
+# ---- xt_loader capabilities on THIS host ----------------------------------
 # Which tier is live changes what the suite may assert: with the filter inert
 # (qemu-user) an untranslated run is the expected outcome, and on a real AArch64
 # kernel the very same run must come back translated. Ask the binary rather than

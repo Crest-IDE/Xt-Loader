@@ -1077,7 +1077,7 @@ static void takeover_on_scratch(void *ucv, void *si) {
  * Where it lands decides what can be done with it. In guest code, or in a
  * stub or a dispatch running in guest context, the stop is taken at once, the
  * same way the kick's handler takes one (cng_pt_sigsys_kick). Anywhere else
- * in chroot-ng — a dispatch this handler is making, or one of our other
+ * in xt_loader — a dispatch this handler is making, or one of our other
  * handlers — the frame is ours and no stop can be taken on it, so the request
  * is noted and left: the handler underneath takes it on its way out, a wait it
  * polls ends for it (cng_sig_kick_pending), and the tracer sends it again

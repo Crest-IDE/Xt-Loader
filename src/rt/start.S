@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Copyright 2026 Sylirre */
-/* Process entry for the freestanding, statically-linked chroot-ng binary.
+/* Process entry for the freestanding, statically-linked xt_loader binary.
  *
  * On entry the kernel places the stack pointer at the base of the initial
  * process stack: [argc][argv...][NULL][envp...][NULL][auxv...].  We hand that

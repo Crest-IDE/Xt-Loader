@@ -18,7 +18,7 @@
  *            the host can inspect it.
  *
  * Output is byte-comparable so the same binary can be diffed between a run under
- * chroot-ng and a run straight under qemu.
+ * xt_loader and a run straight under qemu.
  */
 #include <errno.h>
 #include <stdlib.h>

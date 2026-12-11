@@ -1,14 +1,14 @@
 # M18 ptrace(2) emulation tests (sourced by tests/run.sh).
 #
 # Differential against the real kernel: tests/guests/pt_probe.c is built twice —
-# once as the AArch64 guest, run under chroot-ng, and once for the host, run
+# once as the AArch64 guest, run under xt_loader, and once for the host, run
 # directly — and the two must print the same lines. What it prints is protocol
 # only (stop kinds, wait statuses, event codes, exit codes), so the comparison
-# holds across architectures; the host build is the oracle wherever chroot-ng
+# holds across architectures; the host build is the oracle wherever xt_loader
 # needs an emulator, and on an AArch64 host the same binary run without
-# chroot-ng is a same-architecture oracle for free.
+# xt_loader is a same-architecture oracle for free.
 #
-# The guest has to be one whose syscalls chroot-ng actually intercepts. On a
+# The guest has to be one whose syscalls xt_loader actually intercepts. On a
 # device that is every guest (the seccomp tier traps them); under qemu-user,
 # where no filter is live, it means a static guest under -R.
 echo "== M18: ptrace =="
@@ -89,7 +89,7 @@ PT_GUEST="$PT_DIR/pt_guest"
 PT_ORACLE="$PT_DIR/pt_oracle"
 
 # The oracle: on a host that runs AArch64 binaries directly, the guest build
-# itself (no chroot-ng in the way); otherwise a host-native build.
+# itself (no xt_loader in the way); otherwise a host-native build.
 pt_oracle_build() {
     if [ -z "$QEMU" ]; then
         PT_ORACLE=$PT_GUEST
@@ -175,7 +175,7 @@ else
     pt_case exec
     pt_case execstart
     # The arguments a tracer reads are the guest's own: a path syscall stops
-    # before chroot-ng translates it, so no host path (and no rootfs prefix)
+    # before xt_loader translates it, so no host path (and no rootfs prefix)
     # reaches the trace. This is the specific way native host ptrace was wrong.
     pt_case patharg
     # PTRACE_O_TRACEEXIT: the stop before the death, and the status that is
@@ -205,7 +205,7 @@ else
     # the thread's own registers, its arguments in place, pc at the syscall
     # instruction — and the call is made again when the stop ends, with what
     # the tracer left in the registers. A call the emulation was making for the
-    # thread showed chroot-ng's own pc and sp, one made in the SIGSYS handler
+    # thread showed xt_loader's own pc and sp, one made in the SIGSYS handler
     # could not be stopped until it returned (the attach hung), and the kick
     # that stops a thread ended its call with EINTR.
     pt_case blocked
@@ -270,7 +270,7 @@ else
     # have discarded.
     pt_case sigchld
     # The SA_NOCLDWAIT half is split off because qemu-user cannot host it:
-    # measured, with no chroot-ng in the picture, a plain qemu-aarch64 run of a
+    # measured, with no xt_loader in the picture, a plain qemu-aarch64 run of a
     # bare SA_NOCLDWAIT program reaps the child by wait() where the host kernel
     # answers ECHILD. qemu installs its own handler for every caught signal with
     # sa_flags = SA_SIGINFO and nothing else, so the flag never reaches the host

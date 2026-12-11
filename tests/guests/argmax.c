@@ -11,7 +11,7 @@
  * test, so a refusal is an errno the child prints and an acceptance is the
  * exec'd program printing its own argv length back. Protocol plus that length,
  * which is a function of the page size both sides see, so the output is
- * byte-comparable against a run with no chroot-ng under it.
+ * byte-comparable against a run with no xt_loader under it.
  */
 #define _GNU_SOURCE
 #include <errno.h>

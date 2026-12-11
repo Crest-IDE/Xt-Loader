@@ -539,7 +539,7 @@ static void shm_att_del(struct seg *s, s32 pid) {
 /* Drop the attaches of every process that died without detaching them.
  *
  * arm64chroot detaches from its exit/exit_group handlers and needs this only
- * for a SIGKILL. chroot-ng traps neither exit path (see the note in
+ * for a SIGKILL. xt_loader traps neither exit path (see the note in
  * procreg.c), so here it is the *normal* way an attach goes away, and it has to
  * be accurate enough that a guest reading nattch right after waitpid() sees
  * what a real kernel would. Hence the zombie test: a process that has exited

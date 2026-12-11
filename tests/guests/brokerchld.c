@@ -14,7 +14,7 @@
  * asks whether it can have one: qemu-user implements exactly one fork,
  * clone(SIGCHLD), and refuses every other flag word, so on a cross host the
  * broker is forced back onto the visible fork and there is nothing to assert.
- * The probe goes through the same path chroot-ng's own does (the monitor traps
+ * The probe goes through the same path xt_loader's own does (the monitor traps
  * clone and re-issues it), so it answers for the monitor and not just for the
  * guest.
  *

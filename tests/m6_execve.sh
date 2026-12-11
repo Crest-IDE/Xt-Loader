@@ -344,7 +344,7 @@ rm -rf "$IFD"
 # survives to read it.
 #
 # Differential, not a table of numbers: the same nine victims built for the host
-# and run with no chroot-ng in the way. qemu-user is no oracle for an exec (it
+# and run with no xt_loader in the way. qemu-user is no oracle for an exec (it
 # re-execs itself, so a broken interpreter is its own loader's complaint), so
 # the reference side is always the host-native build — including its PT_INTERP
 # strings, which have to be absolute host paths where the guest's are rootfs
@@ -426,7 +426,7 @@ rm -rf "$EED"
 # the bound is ours to get right, and a constant 32 * 4096 refused strings a
 # real execve on such a device takes, with an -E2BIG of our own invention.
 #
-# Referenced against the same binary with no chroot-ng under it, so the number
+# Referenced against the same binary with no xt_loader under it, so the number
 # is the running kernel's rather than one written down here: on an AArch64 host
 # or device that is the kernel directly, and under qemu-user it agrees with the
 # host kernel (measured, both boundaries).

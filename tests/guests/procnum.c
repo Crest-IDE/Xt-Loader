@@ -7,7 +7,7 @@
  * readlink of exe, a synthesized status — and took "05" for 5.
  *
  * Prints one line per name: what the call answered, as an errno or "ok". The
- * output is byte-comparable against a run with no chroot-ng in the way. An
+ * output is byte-comparable against a run with no xt_loader in the way. An
  * exec that works re-enters this program with "child" and says so instead.
  */
 #define _GNU_SOURCE

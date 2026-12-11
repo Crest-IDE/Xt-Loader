@@ -1,6 +1,6 @@
 /* System V semaphores and message queues, the ordinary path (M22).
  *
- * Run once under chroot-ng and once straight under qemu-aarch64, where the same
+ * Run once under xt_loader and once straight under qemu-aarch64, where the same
  * code reaches the host kernel's real semget/semop/semctl and msgget/msgsnd/
  * msgrcv/msgctl. The two must agree byte for byte — the whole point of porting
  * this from arm64chroot rather than inventing it. (Unlike the shm differential,

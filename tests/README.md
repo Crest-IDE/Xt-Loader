@@ -1,4 +1,4 @@
-# chroot-ng test harness
+# xt_loader test harness
 
 ```sh
 make test          # or: sh tests/run.sh
@@ -15,7 +15,7 @@ against that rather than against a hardcoded devbox.
 | Termux (Android aarch64) | directly | **live** | `clang` (bionic); often dynamic-only |
 
 Which tier is live is not inferred from `uname` — the harness runs
-`chroot-ng --probe` and reads the answer. Legs whose expected outcome depends on
+`xt_loader --probe` and reads the answer. Legs whose expected outcome depends on
 it (M8's no-`-R` control) flip accordingly.
 
 ## Skips
@@ -111,7 +111,7 @@ expected failure:
 
 | variable | meaning |
 |---|---|
-| `BIN` | binary under test (default `build/chroot-ng`) |
+| `BIN` | binary under test (default `build/xt_loader`) |
 | `QEMU` | emulator command. Unset = auto-detect (none on an AArch64 host). Set **empty** to force direct execution on a cross host that runs AArch64 binaries another way (a `binfmt_misc` handler) |
 | `GUESTCC` | compiler for `tests/guests/*.c`. Unset = probe a candidate list |
 | `GUESTLD` | link mode for those guests: `-static-pie`, `-static`, or empty for dynamic. Unset = try each in that order and keep the first that both links an AArch64 binary and runs here |
@@ -150,8 +150,8 @@ hosted Linux AArch64 runner) caches `downloads/` between runs.
 
 Source-level contract for a new `tests/mNN_*.sh`:
 
-- `run` / `run_t SECS` — invoke chroot-ng; `emu` / `emu_t SECS` — invoke any
-  other AArch64 program. Never spell `$QEMU` or `build/chroot-ng` directly.
+- `run` / `run_t SECS` — invoke xt_loader; `emu` / `emu_t SECS` — invoke any
+  other AArch64 program. Never spell `$QEMU` or `build/xt_loader` directly.
 - `guest_cc OUT SRC` (rc 2 = no toolchain) or `guest_cc_report OUT SRC`, which
   emits the right diagnosis on its own. Never invoke a compiler by name.
 - `guest_xlate_ready WHAT` before any leg that needs a compiled guest's *own*
@@ -159,7 +159,7 @@ Source-level contract for a new `tests/mNN_*.sh`:
 - `check`, `check_contains`, `check_absent`, `skip` for reporting — `skip` keeps
   the count honest.
 - A guest inherits no host environment (M17-16). What a guest program must see
-  goes in with `-E VAR=VAL`; a `VAR=val run …` prefix reaches chroot-ng only,
+  goes in with `-E VAR=VAL`; a `VAR=val run …` prefix reaches xt_loader only,
   which is how the `CNG_*` knobs are set.
 - `elf_type` / `elf_machine` / `elf_has_interp` instead of `file(1)`, which a
   bare Termux does not have.
