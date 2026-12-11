@@ -1,4 +1,4 @@
-# chroot-ng — design
+# xt_loader — design
 
 A `proot`-like tool that emulates a chroot environment and bind mounts for
 **rootless, SELinux-restricted Android without user namespaces**, but without
@@ -22,7 +22,7 @@ paying `proot`'s per-syscall `ptrace` overhead.
 
 ## Threat model — containment, not a sandbox
 
-chroot-ng runs the guest **in its own address space**: the monitor's code, its
+xt_loader runs the guest **in its own address space**: the monitor's code, its
 `svc` gate and the path-translation state are ordinary pages of the same
 process. A guest that sets out to defeat translation needs no syscall to do it
 — a store into the monitor's `.data`, or executable memory placed over the gate
@@ -61,7 +61,7 @@ What that does and does not buy:
   `/proc/self/mem`, and a page that went away is an `EIO` there, not a
   `SIGSEGV` in a handler that has every signal masked.
 
-One rule follows for the implementation: chroot-ng must never be the instrument.
+One rule follows for the implementation: xt_loader must never be the instrument.
 Wherever a **guest-chosen address** reaches a `MAP_FIXED` of ours — an `ET_EXEC`
 guest's link-time vaddr (`src/loader/elf.c`), `shmat(SHM_REMAP)`
 (`src/monitor/shm.c`) and the mmap hook's anonymous stand-in
@@ -105,7 +105,7 @@ strategies:
 - **file-backed** — `mmap` each segment `PROT_EXEC` straight from the file (+
   anon BSS). Needs no `execmem`; works on an exec-permitted mount (e.g. Termux
   app-data, which forbids `execve` but allows file-backed execute — the actual
-  reason chroot-ng is needed there). Doesn't defeat a true `noexec` mount.
+  reason xt_loader is needed there). Doesn't defeat a true `noexec` mount.
 
 We probe anon exec memory right after installing the monitor and, if it's been
 revoked, switch to file-backed for subsequent loads (with a per-load fallback as
@@ -125,7 +125,7 @@ bind list + guest rootfs, guard against symlink escape, and track the virtual
 cwd/root. `/proc` is its own zone: it passes through to the host (a rootfs
 directory tree has none), non-guest pids are hidden, the magic links
 (`exe`/`cwd`/`root`, and the `fd` links' targets) are answered in guest terms,
-and the files that would otherwise describe chroot-ng — `cmdline`, `environ`,
+and the files that would otherwise describe xt_loader — `cmdline`, `environ`,
 `auxv`, `maps`, the mount tables — are served from the guest's own view (and
 the global files Android's SELinux hides, `version`, `loadavg`, `uptime`, `stat`
 and `sys/kernel/overflow{u,g}id`,
@@ -285,7 +285,7 @@ locatable `svc` sites in objects we load (not JIT/self-modifying code, and not
 syscall. The two compose: rewrite what we can find, trap the rest.
 
 That composition is also the whole of what a run may fall back to. When the
-filter cannot be installed and `-R` is on, chroot-ng enters the guest behind a
+filter cannot be installed and `-R` is on, xt_loader enters the guest behind a
 warning that names what stays untranslated; when `-R` is off there is nothing
 left that intercepts, and the invocation — a rootfs, binds, `-u`, `-l`,
 `--no-ptrace`, `--shared-proc` — cannot be delivered at all, so `cng_run`
@@ -363,7 +363,7 @@ them is allowed to anyone (M103).
 
 ### Guest ptrace
 
-chroot-ng uses no ptrace, but guests do — `strace`, `gdb`, `proot` — and letting
+xt_loader uses no ptrace, but guests do — `strace`, `gdb`, `proot` — and letting
 those reach the host kernel is worse than refusing them: the tracer sees our own
 re-issued syscalls, reads host paths with the rootfs prefix attached, and never
 gets the post-`execve` `SIGTRAP`, since our execve is emulated and never enters
@@ -388,7 +388,7 @@ See `src/monitor/ptrace.c`, `ptsig.c` and `ptstep.c`.
 
 A running task is reached by a kick signal of ours, and the kick lands wherever
 the thread is — which, for a thread blocked in a call made on its behalf, is
-inside chroot-ng: a bounce stub, an `-R` trampoline, or the dispatcher itself.
+inside xt_loader: a bounce stub, an `-R` trampoline, or the dispatcher itself.
 The stop has to show what the kernel shows there, the thread's own registers
 with the call's arguments in place and `pc` at its syscall instruction, and the
 call has to be made again when it ends, with whatever the tracer left in the

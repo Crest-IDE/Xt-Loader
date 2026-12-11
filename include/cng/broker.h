@@ -6,7 +6,7 @@
  * answers the moment they arrive.
  *
  * Ported from arm64chroot's proctab.c, whose daemon multiplexes both over a
- * single abstract-socket rendezvous. chroot-ng grew the daemon first for
+ * single abstract-socket rendezvous. xt_loader grew the daemon first for
  * --shared-proc (see procreg.h); this file is that daemon, generalized from a
  * one-byte handshake to a tagged request protocol so the shm side (shm.c) can
  * share it.
@@ -157,7 +157,7 @@ int cng_broker_table_fd(const char *rootfs_key);
  * write, so the app's own tmp dirs are accepted next. */
 const char *cng_broker_shared_dir(void);
 
-/* Scan chroot-ng's own (host) environment for `name` (no libc getenv here). This
+/* Scan xt_loader's own (host) environment for `name` (no libc getenv here). This
  * is where every CNG_* knob is read; the guest's environment is a separate,
  * deliberately clean vector (see cng_run) and is never consulted. */
 const char *cng_broker_env(const char *name);

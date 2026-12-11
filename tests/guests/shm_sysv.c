@@ -3,7 +3,7 @@
  *
  * Ported from arm64chroot's tests/c/shm_sysv.c, which was written for exactly
  * this comparison. It prints only *semantic* outcomes — never shmids, attach
- * addresses or timestamps — so chroot-ng's broker-backed emulation (src/monitor/
+ * addresses or timestamps — so xt_loader's broker-backed emulation (src/monitor/
  * shm.c, no host SysV IPC at all) and the real kernel produce byte-identical
  * output. tests/m12_shm.sh also re-runs it with CNG_SHM_FORCE_FILE=1 to cover
  * the file-backed backing tier.

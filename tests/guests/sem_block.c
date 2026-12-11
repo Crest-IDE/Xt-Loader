@@ -1,7 +1,7 @@
 /* The blocking half of System V IPC (M22): every way a sleeping operation can
  * end. Diffed against the real kernel like sem_sysv.c.
  *
- * This is the part chroot-ng has to work hardest for. The client half runs
+ * This is the part xt_loader has to work hardest for. The client half runs
  * inside the SIGSYS handler, where every signal but SIGSYS is masked — so a
  * sleeping semop cannot be woken by a signal arriving, and the EINTR leg below
  * only passes because the wait polls the pending set against the mask the signal

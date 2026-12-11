@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Copyright 2026 Sylirre */
-/* The syscall gate: the ONLY `svc #0` in chroot-ng.
+/* The syscall gate: the ONLY `svc #0` in xt_loader.
  *
  * long cng_syscall6(long a0,a1,a2,a3,a4,a5, long nr)
  *   AAPCS64: a0..a5 arrive in x0..x5, nr in x6, result returned in x0.

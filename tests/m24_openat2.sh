@@ -14,7 +14,7 @@
 # openat2 and a cross host cannot reach the syscall at all. The differential
 # runs the same guest program twice, once with no emulation, and demands the
 # kernel's own answers byte for byte. Where openat2 is unavailable (qemu-user, a
-# pre-5.6 kernel, Android's filter) chroot-ng emulates it, and the answers the
+# pre-5.6 kernel, Android's filter) xt_loader emulates it, and the answers the
 # kernel gives (recorded below) are what the emulation is held to instead.
 echo "== M24: openat2 resolve semantics =="
 
@@ -62,7 +62,7 @@ check_contains "a magic link is EXDEV under a scope, and the fd directory is not
 check_contains "the walk is taken for a scope with an overlay under it, and only then" \
     "o2test scope route root=1 plain=1 at-bind=1 -> OK" "$out"
 # ...and the whole of it through the dispatcher: a scoped name that lands on a
-# file chroot-ng synthesizes. No kernel can answer that — passed through, the
+# file xt_loader synthesizes. No kernel can answer that — passed through, the
 # guest would have got the HOST's /proc/mounts — so the guest's own mount table
 # coming back is the walked route's answer and nothing else's. Where the number
 # cannot be issued at all (a pre-5.6 kernel, qemu-user, Android's filter) the
@@ -76,7 +76,7 @@ rm -rf "$O2R"
 # --- differential: the same program, once with no emulation at all -----------
 #
 # Where the host cannot issue openat2 — a pre-5.6 kernel, qemu-user, Android's
-# filter — chroot-ng emulates it, and there is no kernel to diff against. The
+# filter — xt_loader emulates it, and there is no kernel to diff against. The
 # answers below stand in: the kernel's own, measured natively (6.8 on AArch64)
 # and stable from 5.6 on. Where the host CAN issue it, the emulation is diffed
 # against the live kernel instead, with CNG_OPENAT2_DENY taking it as refused.

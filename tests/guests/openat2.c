@@ -1,7 +1,7 @@
 /* openat2(2)'s open_how.resolve, one line of outcome per case.
  *
  * Built as a differential: the same program run with no emulation at all gets
- * the host kernel's own answers, and under chroot-ng it must print the same
+ * the host kernel's own answers, and under xt_loader it must print the same
  * ones. Everything is created relative to the directory named in argv[1], so
  * the two runs describe the same tree even though it lives at different
  * absolute paths; nothing is printed that could differ between them (no fds,
@@ -104,7 +104,7 @@ int main(int argc, char **argv) {
 
     /* Is openat2 here at all? Every host below 5.6 (and qemu-user builds that
      * do not implement it) answers ENOSYS, an Android filter traps it, and
-     * there is nothing to compare. Under chroot-ng every one of those is
+     * there is nothing to compare. Under xt_loader every one of those is
      * emulated, so the run it is compared with always gets past here. */
     struct how probe = {O_RDONLY, 0, 0};
     if (o2(d, "..", &probe, sizeof probe) == -ENOSYS) {
@@ -204,7 +204,7 @@ int main(int argc, char **argv) {
      * is created, a mode outside 07777, O_PATH with anything but its
      * companions, a flag bit no kernel defines; and O_TMPFILE's own rules,
      * which the two calls share. Where the host cannot issue openat2 these are
-     * chroot-ng's to judge, with no kernel to ask. */
+     * xt_loader's to judge, with no kernel to ask. */
     one_m("mode_nocreat", d, "file", O_RDONLY, 0644, 0, 0);
     one_m("mode_toobig", d, "newf", O_WRONLY | O_CREAT, 010644, 0, 0);
     one("path_extra", d, "file", O_PATH | O_APPEND, 0, 0);

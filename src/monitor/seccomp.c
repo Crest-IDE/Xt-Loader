@@ -140,7 +140,7 @@ static const int ipc_syscalls[] = {
 #define NIPC ((int)(sizeof(ipc_syscalls) / sizeof(ipc_syscalls[0])))
 
 /* The designed-ENOSYS set — arm64chroot's `quiet_enosys`, and the one piece of
- * policy chroot-ng needs that is not translation. These are syscalls a guest
+ * policy xt_loader needs that is not translation. These are syscalls a guest
  * probes and falls back from, which we must refuse rather than let through:
  * every one of them reaches the filesystem by a route the path traps cannot see,
  * so allowing it would silently bypass the rootfs.
@@ -178,7 +178,7 @@ static const int enosys_syscalls[] = {
      * trapped or refused, so the guest's own untranslated spelling went to the
      * host kernel to be judged. In the target environment that judgement is
      * EPERM and nothing happens — but it is EPERM for the wrong reason, and on
-     * a host where chroot-ng does hold the privilege (running as root, or an
+     * a host where xt_loader does hold the privilege (running as root, or an
      * identity rootfs) the path would have been acted on where it named.
      *
      * Refusing rather than translating, because a mount is not something this
@@ -606,7 +606,7 @@ int cng_build_seccomp(struct sock_filter *f, int cap) {
 
     /* mmap, for the executable file-mapping band only. A .so on a true noexec
      * mount cannot be mapped PROT_EXEC from its file at all, and it is the
-     * guest's OWN ld.so that asks — chroot-ng's loader never does, since it
+     * guest's OWN ld.so that asks — xt_loader's loader never does, since it
      * preads its images into anonymous memory, which is the whole noexec
      * defeat. Without this trap a dynamic guest dies in its interpreter before
      * main; with it the dispatcher serves the mapping from anonymous memory

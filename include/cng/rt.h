@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Copyright 2026 Sylirre */
 /* Freestanding runtime: mem/str helpers and minimal formatted output.
- * No libc — chroot-ng must run with no external dependencies so it behaves
+ * No libc — xt_loader must run with no external dependencies so it behaves
  * identically for glibc, musl, static and Go/Rust guests, and so the SIGSYS
  * handler can call these helpers without re-entrancy hazards.
  */
@@ -58,8 +58,8 @@ _Noreturn void cng_die(const char *msg, long err);
  * coherent after writing code into it. */
 void cng_flush_icache(void *start, void *end);
 
-/* Linker-provided bounds of chroot-ng's own image (scripts/chroot-ng.ld).
- * The guest runs in this address space, so a mapping chroot-ng makes at an
+/* Linker-provided bounds of xt_loader's own image (scripts/xt_loader.ld).
+ * The guest runs in this address space, so a mapping xt_loader makes at an
  * address the *guest* chose can land on the monitor itself — which is not a
  * failure the guest gets to see, because there is no monitor left to report
  * it. Both such places (an ET_EXEC's link-time vaddr going down MAP_FIXED,

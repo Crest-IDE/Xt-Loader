@@ -121,7 +121,7 @@ int cng_l2s_dirent(long dirfd, const char *name, unsigned long long *ino,
  * target is re-rooted as any other). */
 int cng_l2s_untranslate_target(const char *tgt, char *out, size_t sz);
 
-/* Record the view chroot-ng was started with (run.c's, never written after
+/* Record the view xt_loader was started with (run.c's, never written after
  * it is published). A guest chroot narrows the view; a group linked before
  * it keeps its data where the wider view put it, and is still recognized
  * there. Only a link's target can name such a place — see l2s.c for which

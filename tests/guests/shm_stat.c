@@ -2,7 +2,7 @@
  * segment, then walk the id array via SHM_INFO (highest index) + SHM_STAT (by
  * index) and confirm we rediscover our own segment with the right size and
  * creator pid. Only booleans are printed — never counts, ids or addresses,
- * which differ between the host's global SysV namespace and chroot-ng's
+ * which differ between the host's global SysV namespace and xt_loader's
  * per-invocation one — so this matches the real kernel byte for byte.
  *
  * Ported from arm64chroot's tests/c/shm_stat.c.

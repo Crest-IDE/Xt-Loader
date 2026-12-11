@@ -6,7 +6,7 @@
  * answers it with ENOENT to a caller that is still running: it opens and
  * validates the ELF interpreter before it touches the old address space.
  *
- * chroot-ng mapped the program first and looked for the interpreter afterwards.
+ * xt_loader mapped the program first and looked for the interpreter afterwards.
  * An ET_EXEC image goes down MAP_FIXED at its link-time vaddr, which for two
  * binaries out of one toolchain is the caller's own text — so the errno was
  * handed back to a program whose code had just been replaced, and what the shell

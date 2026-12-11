@@ -17,7 +17,7 @@
 /* 0.1.0 reversed -b to SRC:DST (host first), matching arm64chroot. This tree
  * reaches devices by hand-copy, so the version must distinguish a build that
  * carries the old GUEST:HOST order from one that does not. */
-#define CNG_VERSION "1.0.0-crest"
+#define CNG_VERSION "1.0.0-xt_loader"
 
 /* The kernel identity the guest is told about, by uname(2) and by
  * /proc/version, which must agree — faking one and leaking the other through
@@ -28,8 +28,8 @@
  * rootfs and, on Android, carries `-android14-11-...`/`-perf` vendor suffixes
  * that identify the device. It also lifts the effective floor for a modern
  * glibc rootfs, which refuses to start below its build-time minimum. */
-#define CNG_KREL "6.1.0-crest"
-#define CNG_KVER "#1 SMP crest-chroot"
+#define CNG_KREL "6.1.0-xt_loader"
+#define CNG_KVER "#1 SMP xt_loader"
 
 /* Active filesystem view used by the dispatcher (set before install). */
 extern struct cng_fs *cng_g_fs;
@@ -351,7 +351,7 @@ void cng_note_blocked(int nr);
  * result is an error other than ENOENT, with the path where available. */
 extern int cng_g_debug;
 
-/* chroot-ng's OWN (host) environment, stashed at startup for the few places that
+/* xt_loader's OWN (host) environment, stashed at startup for the few places that
  * need an env lookup after argv/envp are out of reach (procreg.c's shared_dir,
  * the CNG_* knobs). Never the guest's: the guest gets a clean environment built
  * from -E/--env (see cng_run), and the two must not be confused — a CNG_* knob
@@ -539,7 +539,7 @@ extern int cng_g_setid_deny;
 extern const int cng_setid_deny_nrs[];
 extern const int cng_setid_deny_n;
 /* CNG_OPENAT2_DENY=1: take openat2 as refused by an ambient filter, as
- * Android's refuses it — marked blocked after the probe, so chroot-ng never
+ * Android's refuses it — marked blocked after the probe, so xt_loader never
  * issues it on its own behalf and a guest's openat2 is emulated (dispatch.c).
  * Our own filter traps the number already: it is a path syscall. */
 extern int cng_g_openat2_deny;

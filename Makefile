@@ -1,4 +1,4 @@
-# chroot-ng — ptrace-free chroot/bind emulation for rootless Android (AArch64)
+# xt_loader — ptrace-free chroot/bind emulation for rootless Android (AArch64)
 #
 # Cross-compiled with the aarch64-linux-gnu toolchain and exercised under
 # qemu-aarch64.  See docs/DESIGN.md for the architecture and docs/STATUS.md
@@ -70,15 +70,15 @@ CFLAGS  += $(shell $(CC) -mno-outline-atomics -E -x c /dev/null >/dev/null 2>&1 
 # at build time. Deliberately not probed: silently dropping it would put the
 # clobber back.
 CFLAGS  += -mgeneral-regs-only
-# Link chroot-ng far above the guest ET_EXEC range via an explicit linker script
-# (scripts/chroot-ng.ld). A non-PIE guest (notably gcc's cc1) loads at the fixed
+# Link xt_loader far above the guest ET_EXEC range via an explicit linker script
+# (scripts/xt_loader.ld). A non-PIE guest (notably gcc's cc1) loads at the fixed
 # address 0x400000 — where a -no-pie executable also defaults to — so if
-# chroot-ng lived there, MAP_FIXED-loading such a guest would overwrite our own
+# xt_loader lived there, MAP_FIXED-loading such a guest would overwrite our own
 # monitor code. The script sets the location counter to 0x1000000000 (64 GiB) so
 # the first segment *starts* there; the -T*/--image-base flags don't relocate a
 # -no-pie binary cleanly on lld (they pad a segment up from 0x200000 instead).
 LDFLAGS ?=
-LDFLAGS += -static -nostdlib -Wl,-T,scripts/chroot-ng.ld \
+LDFLAGS += -static -nostdlib -Wl,-T,scripts/xt_loader.ld \
            -Wl,--build-id=none -Wl,-z,noexecstack \
            -Wl,--gc-sections -Wl,-e,_start
 # gcc links PIE by default on most distributions, so it needs -no-pie to keep
@@ -94,16 +94,15 @@ ASRC := $(shell find src -name '*.S' 2>/dev/null)
 OBJ  := $(patsubst %,$(BUILD)/%.o,$(CSRC) $(ASRC))
 DEP  := $(OBJ:.o=.d)
 
-BIN  := $(BUILD)/crest-chroot
+BIN  := $(BUILD)/xt_loader
 
 .PHONY: all clean run test probe
 all: $(BIN)
-	@cp -f $(BIN) $(BUILD)/libcrest-chroot.so
-	@ln -sf crest-chroot $(BUILD)/chroot-ng
+	@cp -f $(BIN) $(BUILD)/libxt_loader.so
 
 # The linker script shapes the image as much as the objects do (its PHDRS is
 # the whole program header table), so a change to it relinks.
-$(BIN): $(OBJ) scripts/chroot-ng.ld
+$(BIN): $(OBJ) scripts/xt_loader.ld
 	$(CC) $(LDFLAGS) -o $@ $(OBJ)
 	@echo "built $@"
 

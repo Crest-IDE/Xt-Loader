@@ -3,7 +3,7 @@
 #
 # On an AArch64 host the interpreter is simply on the system paths, and with the
 # rootfs at "/" the loader resolves it directly. On a cross host it lives under
-# the toolchain sysroot instead, so chroot-ng is pointed at it with -L and ld.so
+# the toolchain sysroot instead, so xt_loader is pointed at it with -L and ld.so
 # with LD_LIBRARY_PATH (M5 is what redirects ld.so's opens into a real guest
 # rootfs through the SIGSYS translator).
 echo "== M4: ul_exec loader (dynamic) =="

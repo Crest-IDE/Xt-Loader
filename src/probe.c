@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Copyright 2026 Sylirre */
-/* chroot-ng probe — report the capabilities the in-process design depends on.
+/* xt_loader probe — report the capabilities the in-process design depends on.
  *
  * Run this FIRST on any target device. The whole primary tier (seccomp
  * RET_TRAP + ul_exec loader off a noexec mount) requires:
@@ -142,7 +142,7 @@ int cng_cmd_probe(int argc, char **argv, char **envp, unsigned long *auxv) {
     (void)envp;
     int blocked = 0;
 
-    cng_puts(1, "crest-chroot probe\n");
+    cng_puts(1, "xt_loader probe\n");
 
     /* kernel */
     struct new_utsname u;

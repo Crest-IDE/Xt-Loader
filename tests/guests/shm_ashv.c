@@ -5,7 +5,7 @@
  * socket, which hands the backing over. This makes a segment the way an X
  * client does (0600, cairo's mode), stores a string in it, publishes the id in
  * DIR/id and waits for DIR/done -- written once ashv_attach, a host process
- * outside chroot-ng, has read the string and written its own -- then prints
+ * outside xt_loader, has read the string and written its own -- then prints
  * what it finds.
  *
  *   shm_ashv DIR

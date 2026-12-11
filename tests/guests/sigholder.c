@@ -1,5 +1,5 @@
 /* A host process for the signal legs of the hidden-process view (M85).
- * Started outside chroot-ng, so a guest's view does not show it, and counting
+ * Started outside xt_loader, so a guest's view does not show it, and counting
  * every SIGURG that reaches it anyway — SIGURG because its default is to be
  * ignored, so one that leaks to anything else the user runs does no harm.
  *

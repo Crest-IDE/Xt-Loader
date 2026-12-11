@@ -1,4 +1,4 @@
-# Crest-Chroot
+# xt_loader
 
 Guidelines for AI agents when working with this codebase.
 

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: Apache-2.0 */
 /* Copyright 2026 Sylirre */
-/* Link chroot-ng at a high fixed base (64 GiB), clear of the 0x400000 region
+/* Link xt_loader at a high fixed base (64 GiB), clear of the 0x400000 region
  * where non-PIE ET_EXEC guests (e.g. gcc's cc1) load. Setting the location
  * counter explicitly makes the first PT_LOAD *start* at the base — unlike
  * -Ttext/-Ttext-segment/--image-base, which on lld pad a segment from the
@@ -9,11 +9,11 @@
  *
  * FILEHDR/PHDRS place the ELF header + program headers in the text segment;
  * SIZEOF_HEADERS reserves room for them so .text is correctly file/vaddr
- * aligned. Only the allocatable sections chroot-ng actually emits are listed
+ * aligned. Only the allocatable sections xt_loader actually emits are listed
  * (.text incl. the svc gate, .rodata, .eh_frame, .data, .bss).
  *
  * __cng_image_start/__cng_image_end bracket the whole image. The guest shares
- * this address space, so anything chroot-ng maps MAP_FIXED at an address the
+ * this address space, so anything xt_loader maps MAP_FIXED at an address the
  * guest chose (an ET_EXEC's link-time vaddr, a shmat(SHM_REMAP)) has to be
  * refused when it lands here — see cng_hits_image().
  *
@@ -24,7 +24,7 @@
  * (elf_read_implies_exec), which turns every PROT_READ mapping the process
  * makes afterwards — ours and the guest's — into an executable one: the main
  * stack, each scratch stack, every anonymous allocation. Measured on a 4.19
- * device: /proc/self/personality read 00400000 under chroot-ng. */
+ * device: /proc/self/personality read 00400000 under xt_loader. */
 ENTRY(_start)
 
 PHDRS

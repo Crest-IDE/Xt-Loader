@@ -18,7 +18,7 @@
  *     kernel's pipelined msgsnd -> parked-receiver handoff, as an enqueue and a
  *     dequeue inside one pass;
  *   - SEM_UNDO adjustments are recorded per (process, set) and applied when the
- *     process dies. chroot-ng traps no exit path (a SIGKILL could never be
+ *     process dies. xt_loader traps no exit path (a SIGKILL could never be
  *     trapped either), so death is detected the way the shm side detects a lost
  *     attach: by pid incarnation, on a tick and at the idle-exit check.
  */
@@ -394,7 +394,7 @@ static void sem_undo_apply(struct sem_undo *u) {
  *
  * The kernel runs a process's undo list as part of its exit, so a guest that
  * waits for a child and then reads the semaphore sees the adjustment already
- * made. chroot-ng traps no exit path (a SIGKILL could never be trapped either),
+ * made. xt_loader traps no exit path (a SIGKILL could never be trapped either),
  * so the tick in the poll loop would apply it up to a second late — long enough
  * for exactly that read to see a value no real kernel would report. Running it
  * here, whenever the set is touched, makes it synchronous from the only vantage

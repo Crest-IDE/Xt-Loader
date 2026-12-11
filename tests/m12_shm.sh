@@ -3,7 +3,7 @@
 # Three layers. First the dispatcher-level self-test (-t shmtest), which needs
 # no seccomp and so runs anywhere, over both backing tiers (memfd, and the
 # file-backed fallback forced with CNG_SHM_FORCE_FILE=1). Then a differential
-# leg: the same guest binaries run once under chroot-ng's emulation and once with
+# leg: the same guest binaries run once under xt_loader's emulation and once with
 # no emulation at all, where they get the host kernel's REAL SysV shm — stdout
 # must match byte for byte, which is the strongest statement available that the
 # emulation is indistinguishable. Finally the namespace scope, which
@@ -24,9 +24,9 @@ check_contains "a fork child shares the memory; nattch drops when it dies" \
     "shmtest fork share=1 nattch-after-exit=1 -> OK" "$out"
 check_contains "attach-address rules (unaligned, SHM_RND, occupied, SHM_REMAP)" \
     "shmtest attach-addr unaligned/rnd/occupied/remap -> OK" "$out"
-# SHM_REMAP is MAP_FIXED, and chroot-ng shares the guest's address space: an
+# SHM_REMAP is MAP_FIXED, and xt_loader shares the guest's address space: an
 # attach aimed at the monitor's own image would replace the code performing it.
-check_contains "a SHM_REMAP attach onto chroot-ng's own image is refused" \
+check_contains "a SHM_REMAP attach onto xt_loader's own image is refused" \
     "shmtest remap over our own image refused=1 intact=1 -> OK" "$out"
 # The memfd tier leaves nothing on disk at all; the leg below asserts the other
 # direction, where a file does appear.
@@ -148,7 +148,7 @@ fi
 # shm_open() has no syscall behind it: it is an open() under /dev/shm, so a
 # guest has POSIX shared memory exactly when it has a writable one. Android has
 # no such directory at all, and the synthesized mount table said it did, so a
-# glibc or musl guest was told tmpfs and then handed ENOENT. chroot-ng serves
+# glibc or musl guest was told tmpfs and then handed ENOENT. xt_loader serves
 # one from a per-uid directory under $TMPDIR there; this asks a real libc
 # whether that is enough, and asks it against the stand-in specifically, so a
 # host with its own /dev/shm exercises the same path.
@@ -181,7 +181,7 @@ posix: done"
         printf '    got : %s\n' "$(echo "$m12_got" | tr '\n' '|')"
     fi
     # And it really was the stand-in: the object is created and unlinked inside
-    # the run, so what is left behind is the directory chroot-ng made for it.
+    # the run, so what is left behind is the directory xt_loader made for it.
     if [ -n "$(find "$M12T" -maxdepth 1 -type d -name 'chroot-ng-shm.v1.*' \
         2>/dev/null)" ]; then
         pass=$((pass + 1))
@@ -283,7 +283,7 @@ if [ "$m12_ready" = 1 ]; then
     # it referees its own reading of the rules rather than the kernel's. Their
     # oracle is a host-native build of the same program instead, as M18 does
     # for ptrace and M22 for msgsnd; on a host that runs the guest build
-    # directly it is that build, with no chroot-ng in the way. What they print
+    # directly it is that build, with no xt_loader in the way. What they print
     # is protocol only (errno names, counts), so the comparison holds across
     # architectures.
     #
@@ -338,7 +338,7 @@ if [ "$m12_ready" = 1 ]; then
 
     # SHM_REMAP: qemu tracks attachments in a table of its own keyed by start
     # address and detaches the whole recorded region, which is the very mistake
-    # under test. Measured with no chroot-ng in the picture — one page remapped
+    # under test. Measured with no xt_loader in the picture — one page remapped
     # over the front of a 16-page attachment, then shmdt: the kernel keeps the
     # covered segment's nattch at 1 and leaves the tail mapped, qemu-user
     # reports 0 and unmaps all 64 KiB.

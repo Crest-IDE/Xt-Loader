@@ -486,7 +486,7 @@ int cng_l2s_deny(long dirfd, const char *gp) {
  * holds one — from before that refusal, from the host, from another tool —
  * from being read the old way. */
 
-/* The view chroot-ng was started with: run.c's, never written after it is
+/* The view xt_loader was started with: run.c's, never written after it is
  * published. A guest chroot narrows the view, and a group linked before it
  * keeps its data where the wider view put it. 0 in the unit harness. */
 static const struct cng_fs *g_home;
@@ -638,7 +638,7 @@ static int l2s_locate(const char *host, const char *tgt, char *data,
  * change of ours takes the lock (l2s_lock), re-reads the chain under it, and
  * repairs one a killed process left cut (the one data file of that name in
  * the directory, found by a scan); a reader that finds the data missing
- * looks again a few times. proot takes no lock, so it and chroot-ng changing
+ * looks again a few times. proot takes no lock, so it and xt_loader changing
  * one group at the same moment can still interleave: a count can end one
  * off. */
 

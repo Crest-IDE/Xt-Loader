@@ -4,7 +4,7 @@
  *
  * Busybox stats every entry it lists, so a listing that lies in d_type or
  * d_ino is invisible to it; this is the probe that sees what the dirent
- * itself says. Under chroot-ng -l a hardlink is a symlink to a hidden backing
+ * itself says. Under xt_loader -l a hardlink is a symlink to a hidden backing
  * file, and the kernel's record for it — DT_LNK, the symlink's own inode — is
  * not what stat() of the name answers. */
 #include <dirent.h>

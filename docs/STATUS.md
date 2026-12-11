@@ -1,9 +1,9 @@
-# chroot-ng — status & roadmap
+# xt_loader — status & roadmap
 
 Milestones are committed individually. Each builds on the previous.
 
 ## Verified on-device (Android 15, kernel 5.15, rootless, SELinux, no userns)
-An Alpine aarch64 rootfs runs under `chroot-ng -u <rootfs> <program>` with no ptrace and no
+An Alpine aarch64 rootfs runs under `xt_loader -u <rootfs> <program>` with no ptrace and no
 user namespaces, on an execmem-denied mount:
 - interactive shell + coreutils/busybox, `su -l`
 - `apk` (full package manager: add/fix, incl. hardlinked packages with
@@ -29,7 +29,7 @@ vfork/`posix_spawn` child-stack handling.
   (`--version`/`--help`/`--probe`, positional `<rootfs> <program>`, `-t` for the
   internal self-tests). Verified under qemu-aarch64.
 
-- [x] **M2 — capability probe** (`chroot-ng --probe [path...]`)
+- [x] **M2 — capability probe** (`xt_loader --probe [path...]`)
   Reports kernel version (uname parse), auxv/identity, seccomp filter
   availability (child-process RET_ERRNO functional test), `execmem` (anon
   `mmap` RW→RX→execute a thunk — the pivotal test, with AArch64 icache flush),
@@ -45,8 +45,8 @@ vfork/`posix_spawn` child-stack handling.
   the `noexec` defeat (file only ever opened O_RDONLY + read).
   Known limitations:
   - ET_EXEC guests at a fixed vaddr that collides with the non-PIE loader
-    (0x400000) were unsupported at first. Closed by **Relocate chroot-ng out of
-    the guest ET_EXEC range** below, which links chroot-ng at `0x1000000000`
+    (0x400000) were unsupported at first. Closed by **Relocate xt_loader out of
+    the guest ET_EXEC range** below, which links xt_loader at `0x1000000000`
     instead of making the loader self-relocate.
   - Final protections are applied per host page as the union of every segment
     touching it (RWX where text and data share a page). The counterexample is
@@ -221,7 +221,7 @@ vfork/`posix_spawn` child-stack handling.
     (`l2s_syscalls[]` in seccomp.c). `CNG_L2S_FORCE=1` routes every `linkat`
     through the emulation (test aid mirroring arm64chroot's `A64_L2S_FORCE`).
   - Acceptance: `tests/m10_l2s_shell.sh` runs 13 shell scenarios in an Alpine
-    rootfs under `chroot-ng -R -l` + `CNG_L2S_FORCE=1` and compares stdout +
+    rootfs under `xt_loader -R -l` + `CNG_L2S_FORCE=1` and compares stdout +
     exit status **byte-for-byte** against stock arm64chroot creating REAL
     hardlinks from the same scripts: ln basics (nlink/inode equality),
     cross-dir ln, `ls -a` hiding, readlink refusal, write-through, cross-dir
@@ -314,19 +314,19 @@ vfork/`posix_spawn` child-stack handling.
   `clone3` with VFORK is not detected (flags live behind a pointer); Go/musl use
   `clone`, not `clone3`, for spawning.
 
-- [x] **Relocate chroot-ng out of the guest ET_EXEC range (0x400000)**
-  chroot-ng is `-static -no-pie`, so it defaulted to load address `0x400000` —
+- [x] **Relocate xt_loader out of the guest ET_EXEC range (0x400000)**
+  xt_loader is `-static -no-pie`, so it defaulted to load address `0x400000` —
   the exact fixed address a non-PIE `ET_EXEC` guest uses. Loading such a guest
   (notably gcc's `cc1`, `Type: EXEC` at `0x400000`) MAP_FIXED-overwrote our own
   monitor code, crashing early with `SEGV_ACCERR`. PIE guests were unaffected
-  (kernel-picked high base). Link chroot-ng at `0x1000000000` (64 GiB) via an
-  explicit linker script (`scripts/chroot-ng.ld`) whose location counter starts
+  (kernel-picked high base). Link xt_loader at `0x1000000000` (64 GiB) via an
+  explicit linker script (`scripts/xt_loader.ld`) whose location counter starts
   the first segment there — clear of every guest's fixed vaddr and below the
   kernel's high mmap region. (A `-Ttext`/`-Ttext-segment`/`--image-base` flag
   does NOT relocate a `-no-pie` binary cleanly on lld: it keeps the segment at
   the default `0x200000` and pads it up to the base — a ~64 GiB segment that
   still covers 0x400000. The script sets the segment start directly, avoiding
-  the pad. Small code model is fine: chroot-ng's span is < 4 GiB so intra-image
+  the pad. Small code model is fine: xt_loader's span is < 4 GiB so intra-image
   `adrp` reaches; the SIGSYS gate allowlist and M8 trampolines use
   runtime/absolute addressing, unaffected by the base.)
   Regression test in m3: a `-static -no-pie` guest (ET_EXEC @ 0x400000) runs to
@@ -352,7 +352,7 @@ vfork/`posix_spawn` child-stack handling.
     (memfd, `O_TMPFILE`) no re-rooted target could name at all. `exe`/`cwd`/
     `root` for our own process resolve to the guest-visible values `readlink`
     already reports (`proc_self_fixup`), so exec'ing or opening one lands where
-    the guest expects instead of on chroot-ng's own binary or a host path.
+    the guest expects instead of on xt_loader's own binary or a host path.
     `resolve_at_host`'s private `/proc/self/fd/` special case is gone — one rule
     now covers `openat`/`stat`/… as well as `execve`, and the numeric-pid form.
     An exec through an fd path also names the file behind the fd for
@@ -492,7 +492,7 @@ vfork/`posix_spawn` child-stack handling.
     Threads still run untrapped.
   - **Synthesized files** (`src/monitor/procfs.c`, from `sys_procfs.c`), served
     from an in-memory copy on a read-only open, for any guest pid:
-    `cmdline`, `environ`, `auxv` (the kernel's copies describe the chroot-ng
+    `cmdline`, `environ`, `auxv` (the kernel's copies describe the xt_loader
     invocation — we never execve), `mounts`/`mountinfo`/`mountstats` plus
     `/proc/mounts` (the rootfs + `-b` binds, not the host's mount namespace),
     `loadavg`, `uptime` and — only where the host denies the real file, as
@@ -509,13 +509,13 @@ vfork/`posix_spawn` child-stack handling.
   - **`maps` is rewritten, not fabricated.** The guest's mappings are this
     process's real mappings, so addresses, protections, device and inode are all
     true; only the pathname column is mapped back to guest spelling, with
-    file-backed lines outside the guest view (chroot-ng's own image) dropped and
+    file-backed lines outside the guest view (xt_loader's own image) dropped and
     anonymous lines kept.
   - Two fixes that fall out of the same machinery: `readlink` of an fd link
     (`/proc/self/fd/N`, and Alpine's `/dev/fd`) or of a `map_files/<range>`
     entry now reports the **guest** path instead of leaking the host one, and
     `comm` is set with `PR_SET_NAME` on each exec, so `ps` names the guest
-    program rather than `chroot-ng` — that one makes the kernel's own record
+    program rather than `xt_loader` — that one makes the kernel's own record
     correct rather than synthesizing anything.
   Validated by `-t proctest` (passthrough + hidden pids, registry-backed
   cmdline/environ, another process's files through a real fork, the
@@ -547,12 +547,12 @@ vfork/`posix_spawn` child-stack handling.
   would still have the pinned inode); `mmap` of such an fd works read-only
   where the real file answers `ENODEV`, and `fsync` returns 0 where it is
   `EINVAL`; `/proc/version` passes through (arm64chroot must keep it in
-  step with the kernel identity its `uname` fakes; chroot-ng fakes neither);
+  step with the kernel identity its `uname` fakes; xt_loader fakes neither);
   an explicit `-b DIR:/proc` outranks the synthesis (the user overriding the
   view — arm64chroot keys its synthesis on the guest path, so there it outlives
-  a bind); and without `--shared-proc` two separate chroot-ng invocations over
+  a bind); and without `--shared-proc` two separate xt_loader invocations over
   one rootfs do not share a registry, so each hides the other's processes
-  (matching arm64chroot's default). One place chroot-ng is
+  (matching arm64chroot's default). One place xt_loader is
   deliberately *stricter* than arm64chroot: there, a `-b /proc:/proc` bind wins
   over the `/proc` zone in the path layer, so a host process stays reachable by
   explicit path (only the listing is filtered); here the hidden view is keyed on
@@ -592,7 +592,7 @@ vfork/`posix_spawn` child-stack handling.
     hint, so a returned address that is not the requested one is unmapped and
     answered `EINVAL` — what `shmat` would have said.
   - **`nattch` without an exit hook.** arm64chroot detaches from its
-    `exit`/`exit_group` handlers; chroot-ng traps neither (same reason the PID
+    `exit`/`exit_group` handlers; xt_loader traps neither (same reason the PID
     registry has no exit hook — a `SIGKILL` could never be trapped either), so
     process death is the *normal* way an attach goes away here. The broker
     tracks each attacher's pid and starttime and reclaims on any `STAT`, keyed
@@ -704,7 +704,7 @@ vfork/`posix_spawn` child-stack handling.
   translation — there is no interception point to add — so the ring must not be
   created at all. arm64chroot reaches the same conclusion by `-ENOSYS`.
   - New **designed-ENOSYS set** (`enosys_syscalls[]`, arm64chroot's
-    `quiet_enosys`): the one piece of policy chroot-ng needs that is not
+    `quiet_enosys`): the one piece of policy xt_loader needs that is not
     translation. Answered with `SECCOMP_RET_ERRNO`, so the kernel refuses them
     itself — no signal, no handler, and it holds where nested SIGSYS delivery
     does not. liburing has a documented non-ring fallback for exactly this.
@@ -805,7 +805,7 @@ vfork/`posix_spawn` child-stack handling.
     readable/writable, `/dev/mem` unreachable, a spliced bind point listed with a
     real `d_type` and usable, and `--no-dev` injecting nothing and dropping the
     mount rows. 273/273.
-  - Accepted divergence: after `chroot(2)` chroot-ng rebases the whole view, so
+  - Accepted divergence: after `chroot(2)` xt_loader rebases the whole view, so
     the guest's own `/dev` is spelled `/dev` again and the zone applies inside the
     chroot. The oracle matches its zones on the *namespace* path, so there `/dev`
     is not auto-provided and the guest must bind-mount it. This is the same
@@ -879,7 +879,7 @@ vfork/`posix_spawn` child-stack handling.
   runtimes), iproute2 (`ip link/addr/route`), bubblewrap's `loopback_setup()`, and
   glibc's netlink-based source-address selection. Without a shim every one of
   them fails inside the guest. This was the largest pure functionality gap
-  against the oracle, and it is on chroot-ng's own target platform.
+  against the oracle, and it is on xt_loader's own target platform.
   - **The insight that made it small: an unbound socket can still dump.** The
     SELinux denial is on `bind(2)`, not on the query, so `RTM_GETLINK`,
     `RTM_GETADDR` *and* `RTM_GETROUTE` can all be relayed through a host netlink
@@ -888,7 +888,7 @@ vfork/`posix_spawn` child-stack handling.
     that way and rebuilds the other two from `getifaddrs`; relaying all three is
     both far less code (about 300 lines against its 1246) and **more faithful**,
     since every reply is the kernel's own rather than an approximation. It is
-    also the only option here: chroot-ng is `-nostdlib` and has no `getifaddrs`.
+    also the only option here: xt_loader is `-nostdlib` and has no `getifaddrs`.
   - The guest's fd is a real `AF_UNIX` datagram socket, so `close`/`dup`/`poll`
     behave, that we never transmit on. A send builds the reply; the matching recv
     drains it. Slot identity is pinned by the socket's **inode**, not the fd
@@ -920,7 +920,7 @@ vfork/`posix_spawn` child-stack handling.
     `ip addr` prints nothing instead of "Cannot open netlink socket".
   - Tested **differentially**: the same guest (`tests/guests/netif.c`, exercising
     `getifaddrs` plus a raw iproute2-style `RTM_GETLINK` dump) runs once straight
-    under qemu against the real kernel and once under chroot-ng with
+    under qemu against the real kernel and once under xt_loader with
     `CNG_NETLINK_FORCE_BLOCK=1`, and the two must agree byte for byte. That is the
     only way to check this on a devbox, where the emulated path never engages on
     its own. The suite also asserts the reverse — that with rtnetlink working the
@@ -969,7 +969,7 @@ vfork/`posix_spawn` child-stack handling.
     elevate the fake identity ran **unguarded**, which is the one case where it
     matters most. Now computed from the transition the way the kernel does
     (`uid != euid || gid != egid`).
-  - **The identity entries carried chroot-ng's own host ids** even under
+  - **The identity entries carried xt_loader's own host ids** even under
     `--fake-id`, so `getauxval(AT_UID)` contradicted `getuid()`. musl derives
     `libc.secure` from exactly that comparison. They now come from the live
     credential set when a fake identity is active.
@@ -1083,7 +1083,7 @@ vfork/`posix_spawn` child-stack handling.
   link replies out of getifaddrs (whose Bionic implementation has its own
   fallback for exactly this restriction).
   - **Synthesis (netlink.c):** a refused GETLINK is rebuilt the oracle's way,
-    from raw syscalls since chroot-ng has no libc: interfaces enumerated from
+    from raw syscalls since xt_loader has no libc: interfaces enumerated from
     our own RTM_GETADDR relay (the same enumeration Bionic's fallback uses —
     so, like the oracle on-device, only interfaces carrying an address appear),
     fleshed out with SIOCGIFNAME/FLAGS/MTU/HWADDR ioctls, and rendered with
@@ -1127,7 +1127,7 @@ vfork/`posix_spawn` child-stack handling.
   brk as well). The exec'd program came up with **garbage argv** while still
   running and still exiting with the right status, so only an argv assertion
   could see it. This is the M3 fixed-vaddr collision reaching the execve path:
-  relocating chroot-ng itself out of 0x400000 protected the monitor, not one
+  relocating xt_loader itself out of 0x400000 protected the monitor, not one
   guest from the next.
   - `path`/`argv`/`envp` are now snapshotted into one anonymous mapping before
     anything is mapped, and the body works from that copy — so the resolution,
@@ -1152,7 +1152,7 @@ vfork/`posix_spawn` child-stack handling.
   A guest received our whole environment, and almost none of it described the
   world it was about to run in: `PATH`, `HOME`, `LD_LIBRARY_PATH`, `XDG_*`,
   `TMPDIR`, `SHELL` all named host locations the rootfs has its own copies of,
-  and chroot-ng's own `CNG_*` knobs went along for the ride. The guest now starts
+  and xt_loader's own `CNG_*` knobs went along for the ride. The guest now starts
   from a clean environment: `-E/--env VAR=VAL` entries (repeatable, up to
   `CNG_MAX_ENV` = 128) plus `TERM`/`COLORTERM`, the two that describe the
   terminal both sides share. Oracle parity — `busybox env` under `-E FOO=bar`
@@ -1183,7 +1183,7 @@ vfork/`posix_spawn` child-stack handling.
   Everything after the first program has its exe link republished by the emulated
   execve, from the resolved host path (`execve.c`); the first program — the one
   nothing republishes — kept whatever was typed on the command line. So
-  `chroot-ng -R / build/tests/hello` **aborted the guest before `main`**: glibc
+  `xt_loader -R / build/tests/hello` **aborted the guest before `main`**: glibc
   does not merely tolerate an absolute `/proc/self/exe`, it asserts it
   (`_dl_get_origin`, `dl-origin.c:41`), and a relative `<program>` produced a
   relative link. Nothing outside `-R`/live-seccomp saw it, since without the
@@ -1424,7 +1424,7 @@ vfork/`posix_spawn` child-stack handling.
   `uname(2)` passed the host's release straight through. Inside a rootfs that
   describes nothing the guest can act on, and on the target platform it is a
   device fingerprint: Android releases carry `-android14-11-<sha>`/`-perf`
-  vendor suffixes. The guest now sees `6.1.0-chroot-ng` / `#1 SMP chroot-ng`
+  vendor suffixes. The guest now sees `6.1.0-xt_loader` / `#1 SMP xt_loader`
   (`CNG_KREL`/`CNG_KVER`), matching the oracle's choice of a fixed modern
   release — which also lifts the effective floor for a glibc rootfs that refuses
   to start below its build-time minimum.
@@ -1456,8 +1456,8 @@ vfork/`posix_spawn` child-stack handling.
     cost.
   - **`/proc/self/cmdline` no longer falls back to our own argv.** The registry
     can be missing (no memfd) or full, and the fallback was the host file —
-    which for a guest process describes the chroot-ng invocation that started
-    it, so `cat /proc/self/cmdline` read back `chroot-ng -u /rootfs /bin/sh`.
+    which for a guest process describes the xt_loader invocation that started
+    it, so `cat /proc/self/cmdline` read back `xt_loader -u /rootfs /bin/sh`.
     Anything that identifies itself by its own cmdline (busybox multi-call
     applets, a daemon writing a pid file) was told the wrong program was
     running. For our own pid the answer now comes from the live guest stack,
@@ -1657,7 +1657,7 @@ vfork/`posix_spawn` child-stack handling.
     tracee by a process that is neither its tracer nor traced itself is a real
     host stop, which freezes it inside its service loop; single-stepping is one
     thread at a time; an exit stop is only reported for a syscall whose entry
-    stop was; and tracing spans one chroot-ng invocation's process tree, not
+    stop was; and tracing spans one xt_loader invocation's process tree, not
     independent invocations.
 
 - [x] **M15b — the AF_UNIX array forms: `sendmmsg`/`recvmmsg`**
@@ -1818,7 +1818,7 @@ vfork/`posix_spawn` child-stack handling.
     also what reproduces the kernel's pipelined `msgsnd` → parked-receiver handoff,
     as an enqueue and a dequeue inside one pass. A `semtimedop` deadline bounds the
     poll directly, so it expires on time rather than at tick granularity.
-  - **Interruption is the part chroot-ng has to work hardest for.** The client half
+  - **Interruption is the part xt_loader has to work hardest for.** The client half
     runs inside the SIGSYS handler, which masks every signal but SIGSYS — so a
     sleeping `semop` is never woken by a signal *arriving*. The wait polls in
     100 ms slices and asks whether a signal the guest would take delivery of has
@@ -1832,7 +1832,7 @@ vfork/`posix_spawn` child-stack handling.
     cancelled one was never applied. On the `-R` trampoline tier, which runs with
     the guest's own mask, the delivery itself is the interruption and `ppoll`'s
     EINTR is taken as one directly.
-  - **SEM_UNDO with no exit hook anywhere.** chroot-ng traps neither `exit` nor
+  - **SEM_UNDO with no exit hook anywhere.** xt_loader traps neither `exit` nor
     `exit_group` (a `SIGKILL` could never be trapped either), so a dead process's
     adjustments are applied from its pid incarnation — and applied *when the set
     is next touched*, not on a timer, because the observation that catches a lazy
@@ -1962,7 +1962,7 @@ vfork/`posix_spawn` child-stack handling.
     runs `tests/guests/openat2.c` twice, once with no emulation, and demands the
     host kernel's answers for all 21 cases byte for byte.
 
-- [x] **M25 — the three objects chroot-ng leaves where everyone can reach them**
+- [x] **M25 — the three objects xt_loader leaves where everyone can reach them**
   `cng_broker_shared_dir()` is `/dev/shm`, `$XDG_RUNTIME_DIR`, `$TMPDIR`,
   `/data/local/tmp` or `/tmp` — on a normal machine, a directory every user may
   create names in. Two files and one socket lived there under names anybody
@@ -2092,7 +2092,7 @@ vfork/`posix_spawn` child-stack handling.
   only an unreadable `argc` — with which nothing below can be located — declines
   the snapshot: everything else is answered from what the stack does hold, since
   declining hands the question to the host file, which for a guest process is the
-  chroot-ng invocation and the reason any of this exists.
+  xt_loader invocation and the reason any of this exists.
   `cng_procfs_publish_stack` keeps its raw
   walk: it runs in the one moment the stack is certainly ours, on the vector we
   have just built and no guest instruction has yet touched, and the registry
@@ -2425,7 +2425,7 @@ vfork/`posix_spawn` child-stack handling.
 
 - [x] **M38 — the ET_EXEC preflight guarded the image and nothing else of ours**
   An ET_EXEC goes down MAP_FIXED at its link-time vaddr, and the header pass
-  refused the one collision it knew about: chroot-ng's own image. But the
+  refused the one collision it knew about: xt_loader's own image. But the
   image is not the only mapping of the monitor's a file can name. The
   scratch stack the emulated execve is itself running on, the signal frame
   it returns through, the own-map registry's regions (the floor, the pid and
@@ -2540,7 +2540,7 @@ vfork/`posix_spawn` child-stack handling.
   the host keeps its files. Under qemu-user that was every run, since
   qemu rejects `PR_SET_SECCOMP` (EINVAL); on a device it is a policy that
   forbids the filter (EACCES — what `--probe` calls a hard blocker).
-  Now the failure is the end of the run: chroot-ng says it cannot install
+  Now the failure is the end of the run: xt_loader says it cannot install
   the monitor, with the errno, and that nothing else would intercept, and
   exits 1 before the guest has run an instruction. `-R` is the one exception,
   and a deliberate one — a rewritten `svc` site calls the dispatcher directly
@@ -2569,7 +2569,7 @@ vfork/`posix_spawn` child-stack handling.
   dirfd": the resolver stopped at `/proc/self/fd/<n>` and handed the rest to
   the kernel, which walked `..` out of the rootfs from the directory the fd
   named and followed a symlink under it from the host root. And a directory
-  descriptor the launcher leaked across the exec that started chroot-ng was
+  descriptor the launcher leaked across the exec that started xt_loader was
   inherited as it was — nothing looked at the table — and was a door out of
   the view by any relative name at all.
   - **Every directory the guest can hold a descriptor on is named**
@@ -2606,7 +2606,7 @@ vfork/`posix_spawn` child-stack handling.
     imports (closed again, `EPERM`). Files are let in: a redirected stdin, a
     pipe, a socket handed over at launch are what an inherited descriptor is
     for, and a file is not a place to resolve a name from. One of the
-    standard three that goes (`chroot-ng ... < /`) is replaced by `/dev/null`
+    standard three that goes (`xt_loader ... < /`) is replaced by `/dev/null`
     rather than left closed, as a setuid program treats them. The one descriptor
     that can still point above the guest's root is one opened before an
     emulated `chroot(2)` — bounded by the launcher's own view, and exactly
@@ -3149,7 +3149,7 @@ vfork/`posix_spawn` child-stack handling.
   candidate are each passed over for the next candidate (all three were
   adopted by the previous build).
   - Later: the degraded answer was silent, and an Android app hit it
-    without any squatter. AndroidTerm hands chroot-ng its `files`
+    without any squatter. AndroidTerm hands xt_loader its `files`
     directory as `$TMPDIR`, which the framework makes 0771, and on a device
     `/data/local/tmp` and `/tmp` are the shell user's, so every candidate
     was passed over and the guest's `shm_open` failed `ENOENT` while the
@@ -3521,7 +3521,7 @@ vfork/`posix_spawn` child-stack handling.
     are one VMA, and a thread's stack is such a mapping. In the trace the
     probe page (`0x7c57932000`) sat directly below the thread's 256 KiB scratch
     stack, which sat directly below its own stack: one VMA, with SP in it.
-    Reproduced with no chroot-ng in the picture (a freestanding program: SP
+    Reproduced with no xt_loader in the picture (a freestanding program: SP
     in the merged VMA is -13, SP on another map is 0). bionic never meets it
     because it names its stacks, which keeps them out of any merge.
   - **The scratch stacks are bounded by a `PROT_NONE` page on each side**
@@ -3615,7 +3615,7 @@ vfork/`posix_spawn` child-stack handling.
     policy does (listed in `--help`), so a host that serves them takes the
     same path.
   - Not ported: arm64chroot's first commit, which only added the four to its
-    ioctl whitelist. chroot-ng has no whitelist to be missing from; the guest's
+    ioctl whitelist. xt_loader has no whitelist to be missing from; the guest's
     ioctl reaches the kernel untouched unless the filter traps it.
   - Tests: `-t bpftest` has the four requests (trap, with and without a `:ro`
     bind; `TCGETS`, `TCSETS` and `TIOCGWINSZ` still native; the gate's own
@@ -3726,7 +3726,7 @@ vfork/`posix_spawn` child-stack handling.
     too, the delay swept across the time one read takes; every read must be
     the first one's table. The previous build hangs in every run. An interval
     timer was the first try, and it starved the loop wherever a read takes
-    longer than the interval — natively on a TCG VM, with no chroot-ng at all.
+    longer than the interval — natively on a TCG VM, with no xt_loader at all.
 
 - [x] **M82 — `-l` reads and keeps the hardlink groups proot made**
   A rootfs installed through proot-distro holds its hardlinks the way proot's
@@ -3755,7 +3755,7 @@ vfork/`posix_spawn` child-stack handling.
     the store lock; a reader that finds the data missing looks again a few
     times, and a chain a killed process left cut is mended by the next change
     (the one data file of that name, found by a scan). New groups are still
-    made in chroot-ng's scheme, which proot does not read.
+    made in xt_loader's scheme, which proot does not read.
   - Contained: a member's text is placed as the emulation's own targets are (a
     canonical path in a place of the guest's own, or a stale store path healed
     onto this rootfs's store, which a moved tree's texts are; both texts are
@@ -3764,8 +3764,8 @@ vfork/`posix_spawn` child-stack handling.
     the indirection; anything else is an ordinary symlink. The two-step
     first-link fallback no longer renames over an entry it did not make: an
     indirection of proot's for a file named by digits spells a data name of
-    chroot-ng's.
-  - Not covered: proot takes no lock, so proot and chroot-ng changing one group
+    xt_loader's.
+  - Not covered: proot takes no lock, so proot and xt_loader changing one group
     at the same moment can still end a count one off; a name added or removed
     while another process opens a different name of the group can fail that
     open for the length of the two renames (as under proot); and a member of a
@@ -3842,7 +3842,7 @@ vfork/`posix_spawn` child-stack handling.
   by path, but `kill` named it by pid and reached it all the same. The group
   and broadcast forms named host processes the guest never saw:
   - a guest's `kill(0)` (`trap 'kill 0' EXIT`) signalled the shell or
-    pipeline that started chroot-ng, because they share its process group;
+    pipeline that started xt_loader, because they share its process group;
   - `kill(-1)` (a shutdown script, `killall5`) signalled every process of the
     user, which on a device includes the terminal app the guest runs in.
   - `kill`, `tkill`, `tgkill`, `rt_sigqueueinfo` and `rt_tgsigqueueinfo` are
@@ -4058,7 +4058,7 @@ vfork/`posix_spawn` child-stack handling.
     so a receiver sees the run's identity for every claim the rule allowed (as
     `SO_PEERCRED` does; superseded by M102, where the sender records its claim
     in the registry). A fake root cannot name another pid, since the host
-    grants it no CAP_SYS_ADMIN. Where chroot-ng itself runs as root, a refused
+    grants it no CAP_SYS_ADMIN. Where xt_loader itself runs as root, a refused
     claim is ESRCH instead of EPERM.
   - Test: m7, `tests/guests/scmcred.c`, on both tiers as fake root, as fake
     1234 and without `-u`, against the kernel's own answers. The previous build
@@ -4386,7 +4386,7 @@ vfork/`posix_spawn` child-stack handling.
     re-execs itself with more arguments and a fresh environment. m3 runs it
     under the host's own loader first (qemu-user, or the kernel), then
     under `-R`, so the emulated `execve` is reached on every host. The
-    previous build failed both chroot-ng legs. On the device the fixed
+    previous build failed both xt_loader legs. On the device the fixed
     binary runs `npm -v`, `npm help` and `npm config get prefix`.
 
 - [x] **M100 — cmdline and environ are the guest's live strings**
@@ -4395,7 +4395,7 @@ vfork/`posix_spawn` child-stack handling.
   recorded (`mm->arg_start..arg_end`, `env_start..env_end`), so a title a
   program writes over its argv is what `ps` and `top` print from then on.
   node's `process.title`, `setproctitle(3)`, and nginx's and postgres's
-  status lines all work that way. chroot-ng served both files from the
+  status lines all work that way. xt_loader served both files from the
   registry's copies, taken at exec time, so all of those read back as the
   command line the process started with.
   - `cng_build_stack` records where it put the strings
@@ -4453,7 +4453,7 @@ vfork/`posix_spawn` child-stack handling.
     hosts only: qemu-user fakes these files), then under `-R` with and
     without `CNG_MM_MAP_DENY`. On the cross host a child's legs are not
     asserted. The kernel reference agrees on the Termux device (Android
-    15, where chroot-ng reads memory) and on the VM (where the kernel's
+    15, where xt_loader reads memory) and on the VM (where the kernel's
     record moves). A kernel before 4.18 leaves out the NUL that ends an
     overflowing title (Android 8's 3.18, measured). Its overflow line is
     skipped as no reference, and the rest is still compared.
@@ -4498,11 +4498,11 @@ vfork/`posix_spawn` child-stack handling.
     segment served until its last detach, an unknown id unanswered) plus the
     backing check, over both tiers. On Termux, m12 builds
     `tests/guests/ashv_attach.c` against Termux's own libandroid-shmem and
-    runs it outside chroot-ng against `tests/guests/shm_ashv.c`. Verified on
+    runs it outside xt_loader against `tests/guests/shm_ashv.c`. Verified on
     the Pixel 5 with mpv under termux-x11.
 
 - [x] **M102 — a socket peer was the run's identity whatever ids it had**
-  XFCE worked as the fake root of `chroot-ng -l -u ... /bin/su - sylirre` and
+  XFCE worked as the fake root of `xt_loader -l -u ... /bin/su - sylirre` and
   failed as the user: "Unable to contact settings server: The connection is
   closed". `dbus-send` got no reply either. Under `-u` every guest process has
   the host's ids, which are what the kernel names a peer by, and `SO_PEERCRED`
@@ -4544,7 +4544,7 @@ vfork/`posix_spawn` child-stack handling.
     and `dbus-send` reach the session bus.
 
 - [x] **M103 — a capset that dropped nothing was refused to anyone but root**
-  `google-chrome --no-sandbox` came up as the fake root of `chroot-ng -l -u
+  `google-chrome --no-sandbox` came up as the fake root of `xt_loader -l -u
   ... /bin/su - sylirre` and not as the user: "credentials.cc:365] Check
   failed: . : Operation not permitted (1)", then "Did not receive ping from
   zygote child". The zygote forks every child through
@@ -4652,10 +4652,10 @@ vfork/`posix_spawn` child-stack handling.
     EL0t AArch64, or with D, A, I or F set, is refused as `valid_user_regs`
     refuses it (sigreturn would have killed the task for it).
   - Found while measuring this, fixed by M106:
-    - A stop taken while the thread was inside chroot-ng (blocked in a
+    - A stop taken while the thread was inside xt_loader (blocked in a
       dispatched syscall on `-R` or at a rewritten site, or in a bounced
-      masked wait) reports chroot-ng's own pc and sp. In the dump, the
-      crashed thread is in `CHROOT-NG+0x130`.
+      masked wait) reports xt_loader's own pc and sp. In the dump, the
+      crashed thread is in `xt_loader+0x130`.
     - On the seccomp tier, a blocking call dispatched from inside the
       SIGSYS handler runs with every signal masked. Without `-R` that is
       every trapped call, not only a site's first. It cannot be signalled
@@ -4759,7 +4759,7 @@ vfork/`posix_spawn` child-stack handling.
     address. It checks that pc is where the kernel shows a blocked call
     (arm64 rewinds before the stop, x86-64 after), that arg0 is the fd and
     that sp is the thread's own. It then points the read at another pipe
-    and checks that both calls restart. The old build reports chroot-ng's
+    and checks that both calls restart. The old build reports xt_loader's
     registers on both tiers, answers EINTR, and hangs the attach to the
     accept on the SIGSYS tier. m18 also runs every `pt_probe` scenario on
     the SIGSYS tier when the filter is live; they ran under `-R` only, so
@@ -4786,7 +4786,7 @@ vfork/`posix_spawn` child-stack handling.
     it, the default action would kill the target.
   - The SIGSYS handler takes the request at once in guest code, in a bounce
     stub, or in a dispatch running in guest context, the way the kick's
-    handler takes one. Anywhere else in chroot-ng no stop can be taken on
+    handler takes one. Anywhere else in xt_loader no stop can be taken on
     the frame: a dispatch the handler itself is making, the work of our kick
     or trace handler (marked per thread, never across a guest's handler), or
     a fork child's hooks, which M86 keeps the kick out of. There the request
@@ -4830,7 +4830,7 @@ vfork/`posix_spawn` child-stack handling.
     SIGSYS tier in two runs of three, and with the returned-to frame
     ignored it makes calls twice in three of three. On the Pixel 5, a
     crashed Chrome browser now exits in 3 s and leaves a minidump with all
-    37 of its threads, none with a pc in chroot-ng.
+    37 of its threads, none with a pc in xt_loader.
 
 - [ ] **M10 — (optional) user_notif supervisor tier for kernels >= 5.0**
 
@@ -4853,6 +4853,6 @@ vfork/`posix_spawn` child-stack handling.
   needs simulated-SIGSYS unit tests + real-hardware validation. Loader (M3/M4)
   and path logic are fully qemu-testable. On an AArch64 host the harness detects
   the live filter (`CNG_SECCOMP_LIVE`) and flips the legs that depend on it —
-  M8's no-`-R` control, for instance, expects chroot-ng to refuse to enter the
+  M8's no-`-R` control, for instance, expects xt_loader to refuse to enter the
   guest under qemu (no filter and no `-R` means nothing intercepts; see M42)
   and a seccomp-translated open on a real kernel.

@@ -6,7 +6,7 @@
 # uid underneath and had none of that, so tar could not fill a directory it had
 # just made 0500 — GNU tar and busybox tar both create a directory with its
 # final owner bits when they run as root, counting on exactly this — and
-# `rm -rf` could not empty one. chroot-ng now lends the owner bits to the one
+# `rm -rf` could not empty one. xt_loader now lends the owner bits to the one
 # inode the host refused, makes the call again, and puts the mode back.
 #
 # The guest program prints what root may do, case by case, ending with the

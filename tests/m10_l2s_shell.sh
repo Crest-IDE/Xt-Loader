@@ -22,7 +22,7 @@ M10_ALPINE="${M10_ALPINE:-$CNG_ALPINE}"
 M10_DEBIAN="${M10_DEBIAN:-$CNG_DEBIAN}"
 
 CNG_L2S_FORCE=1
-export CNG_L2S_FORCE   # chroot-ng only; the oracle ignores it
+export CNG_L2S_FORCE   # xt_loader only; the oracle ignores it
 
 m10_ready=0
 if [ -n "$M10_ORACLE" ] && [ -x "$M10_ORACLE" ] &&

@@ -135,7 +135,7 @@ elif guest_cc_report "$ROOT/bin/readfile" tests/guests/readfile.c; then
     # real AArch64 kernel the seccomp monitor installs and translates it anyway
     # (the tier that matters on a device, and the only place it can be observed);
     # under qemu-user the filter cannot be installed, and with no -R nothing else
-    # would intercept -- so chroot-ng refuses to enter the guest at all, rather
+    # would intercept -- so xt_loader refuses to enter the guest at all, rather
     # than run it against the host's own paths behind a warning (which is what
     # it used to do: the guest's open reached the untranslated host path and
     # failed with rc 3, and a guest that wrote would have written there). Either
@@ -283,7 +283,7 @@ if [ -n "$GUESTCC" ] &&
     check_contains "argv0 survives the colliding load" "argv0=/bin/hello" "$out"
     check_contains "argv1 survives the colliding load" "argv1=from-execer" "$out"
     # envp goes through the same snapshot, so guard it too — though not against
-    # this bug: execer passes the environ it inherited (the environment chroot-ng
+    # this bug: execer passes the environ it inherited (the environment xt_loader
     # built from -E), which lives on the original stack and no image load
     # touches. This one is a check on the copy itself.
     out=$(run -R -E CNG_TEST=collide "$XR" /bin/execer 2>/dev/null)

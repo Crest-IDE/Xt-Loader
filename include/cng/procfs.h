@@ -3,7 +3,7 @@
 /* Synthesized /proc files.
  *
  * Host /proc passes through (see cng_fs_translate), but a few files there
- * describe chroot-ng rather than the guest, because we never issue a real
+ * describe xt_loader rather than the guest, because we never issue a real
  * execve: cmdline is our invocation, environ our exec-time environment, auxv
  * our exec-time auxv block, and maps names host paths for the guest's own
  * libraries. mounts/mountinfo/mountstats describe the host (on Android, the
@@ -36,7 +36,7 @@
  * Ported from arm64chroot's sys_procfs.c. What differs is what does NOT need
  * synthesizing here: the guest is a real host process, so its status, stat,
  * statm and the /proc/<pid>/maps *addresses* are already true, and /proc/version
- * is correct because chroot-ng does not fake uname.
+ * is correct because xt_loader does not fake uname.
  */
 #ifndef CNG_PROCFS_H
 #define CNG_PROCFS_H
@@ -64,7 +64,7 @@ extern int cng_g_overflowid_synth;
 
 /* CNG_MM_MAP_DENY=1: take PR_SET_MM_MAP as refused, which Android's kernels do
  * and a desktop one does not, so the kernel's own record of argv and environ
- * stays the chroot-ng invocation and cmdline/environ are read out of guest
+ * stays the xt_loader invocation and cmdline/environ are read out of guest
  * memory by procfs.c instead. This is how that path gets exercised off a
  * device. Settled before the first stack is published, read-only after. */
 extern int cng_g_mm_map_deny;

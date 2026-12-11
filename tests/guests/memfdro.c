@@ -4,7 +4,7 @@
  * one way to another description of one: Chrome takes the read-only half of
  * every shared-memory region that way, and an interpreter reads a script run
  * from a memfd that way (apk 3's package scripts). Android's policy refuses an
- * app that open, so what chroot-ng hands back where the host refuses is
+ * app that open, so what xt_loader hands back where the host refuses is
  * checked here as well as what the host gives where it does not: never a
  * description wider than the one asked for, except for the script the
  * interpreter was run to read.

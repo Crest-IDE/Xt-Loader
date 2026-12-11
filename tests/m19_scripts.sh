@@ -137,7 +137,7 @@ elif guest_cc_report "$GDIR/scriptprobe" tests/guests/scriptprobe.c; then
         /short.sh /empty.bin 2>&1 >/dev/null)
     check_absent "a failed exec leaks no host path to the guest" "$M19" "$err"
     check_absent "and narrates nothing at all, as the kernel does" \
-        "chroot-ng: exec" "$err"
+        "xt_loader: exec" "$err"
 
     # The same, with the rootfs named through a symlink — the device's spelling.
     out=$(m19_run -w /root "$M19/link" /scriptprobe lib/apk/exec/scriptprobe \

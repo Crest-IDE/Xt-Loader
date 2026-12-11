@@ -1,6 +1,6 @@
 # M17-16 guest-environment tests (sourced by tests/run.sh).
 #
-# The guest does not inherit chroot-ng's environment: a host variable describes
+# The guest does not inherit xt_loader's environment: a host variable describes
 # the host and not the rootfs, so only TERM/COLORTERM cross over (they describe
 # the terminal both sides share) and everything else is spelled out with
 # -E/--env. Every leg pins TERM, COLORTERM and a few canary host variables, so
@@ -16,7 +16,7 @@ run -E FOO / /no-such-program >/dev/null 2>&1
 check "an --env spec without '=' is refused" 2 $?
 out=$(run -E FOO / /no-such-program 2>&1)
 check_contains "the bad --env spec is diagnosed" \
-    "chroot-ng: --env 'FOO': expected VAR=VAL" "$out"
+    "xt_loader: --env 'FOO': expected VAR=VAL" "$out"
 run -E =VAL / /no-such-program >/dev/null 2>&1
 check "an --env spec with an empty name is refused" 2 $?
 run --env >/dev/null 2>&1
@@ -95,7 +95,7 @@ fi
 # --- a real rootfs: the guest's own tools agree ----------------------------
 # Two views of the same environment have to match: what busybox `env` prints
 # (the stack the loader built) and /proc/self/environ (the guest identity the
-# registry publishes — the kernel's own copy would describe the chroot-ng
+# registry publishes — the kernel's own copy would describe the xt_loader
 # invocation, i.e. the host environment this test says must not be visible).
 M17_ALPINE="${M17_ALPINE:-$CNG_ALPINE}"
 
@@ -129,7 +129,7 @@ COLORTERM=cng-color"
         "$(m17_alpine /bin/busybox env)"
     # /proc/self/environ is a snapshot of what the process started with — a
     # shell's own additions do not appear in it — so this one may use a shell.
-    m17_exact "/proc/self/environ is the guest environment, not chroot-ng's" \
+    m17_exact "/proc/self/environ is the guest environment, not xt_loader's" \
         "$(m17_alpine /bin/busybox sh -c 'tr "\0" "\n" < /proc/self/environ')"
 
     # An emulated execve carries the environment on, as a real one would: the
@@ -142,7 +142,7 @@ COLORTERM=cng-color"
         "CNG_TEST=leak" "$got"
 
     # No PATH is set, and nothing needs one: a shell supplies its own default,
-    # which is why chroot-ng synthesizes nothing here.
+    # which is why xt_loader synthesizes nothing here.
     got=$(run -R "$M17_ALPINE" /bin/busybox sh -c 'head -1 /etc/os-release' \
         2>/dev/null)
     check_contains "a guest shell still works with no PATH in its environment" \

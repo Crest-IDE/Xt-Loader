@@ -3,7 +3,7 @@
 /* The mmap(PROT_EXEC) hook: a file-backed executable mapping the host will not
  * grant, served from anonymous memory instead.
  *
- * chroot-ng's own loader never needs this — it reads a guest image with pread
+ * xt_loader's own loader never needs this — it reads a guest image with pread
  * and maps it anonymously, which is the whole `noexec` defeat. But a dynamic
  * guest's libraries are mapped by the guest's OWN ld.so, which asks for
  * PROT_EXEC straight from the file; on a true MNT_NOEXEC mount the kernel

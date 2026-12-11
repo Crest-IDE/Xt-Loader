@@ -2,7 +2,7 @@
 /* Copyright 2026 Sylirre */
 /* Guest ptrace(2) emulation.
  *
- * chroot-ng runs the guest natively and in-process, so a guest tracer cannot be
+ * xt_loader runs the guest natively and in-process, so a guest tracer cannot be
  * given the host kernel's ptrace: the host would show it *our* re-issued
  * syscalls, host paths with the rootfs prefix attached, and no post-execve
  * SIGTRAP at all (our execve never enters the kernel's exec path). ptrace is
@@ -129,7 +129,7 @@ static inline struct cng_uregs *cng_pt_uregs(struct cng_ucontext *uc) {
 #define CNG_NT_ARM_PAC_MASK          0x406
 #define CNG_NT_ARM_TAGGED_ADDR_CTRL  0x409
 
-/* The signal chroot-ng reserves to kick a running task to a stop point
+/* The signal xt_loader reserves to kick a running task to a stop point
  * (PTRACE_ATTACH/SEIZE/INTERRUPT, a cooperative group-stop, and arming a
  * tracer's own interception). SIGRTMAX: glibc claims SIGRTMIN..SIGRTMIN+2 and
  * Go preempts with SIGURG, so the top of the RT range is the quietest slot.

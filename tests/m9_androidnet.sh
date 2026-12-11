@@ -101,7 +101,7 @@ if guest_xlate_ready "uid/gid setters in a guest" &&
         done
     done
     # ...and under a filter of the host's that refuses the eight as Android's
-    # does, installed before chroot-ng starts (tests/guests/ambtrap.c): what
+    # does, installed before xt_loader starts (tests/guests/ambtrap.c): what
     # the startup probe has to find, rather than what the knob says.
     if guest_cc_report "$SETID_DIR/ambtrap" tests/guests/ambtrap.c; then
         for _tier in -R plain; do

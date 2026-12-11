@@ -1,8 +1,8 @@
 /* SEM_UNDO (M22): units a process took must be credited back when it dies,
  * however it dies. Diffed against the real kernel like the other two.
  *
- * This is the leg with no counterpart in chroot-ng's design: the kernel runs a
- * process's undo list as part of its exit, and chroot-ng traps no exit path at
+ * This is the leg with no counterpart in xt_loader's design: the kernel runs a
+ * process's undo list as part of its exit, and xt_loader traps no exit path at
  * all — deliberately, since a SIGKILL could never be trapped either. The
  * adjustment is applied by the broker instead, from the pid's incarnation, when
  * the set is next touched. The waitpid() before each read is what makes that

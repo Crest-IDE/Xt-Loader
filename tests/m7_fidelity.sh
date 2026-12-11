@@ -231,7 +231,7 @@ rm -rf "$L2"
 
 # --- auxv fidelity ---------------------------------------------------------
 # AT_UID/AT_EUID must agree with the credential syscalls (they used to carry
-# chroot-ng's own host ids under --fake-id, so getauxval contradicted getuid);
+# xt_loader's own host ids under --fake-id, so getauxval contradicted getuid);
 # AT_SECURE must be computed from a real set-id transition rather than hardcoded
 # 0, since it is what makes glibc/musl sanitize LD_PRELOAD; and AT_RANDOM must be
 # fresh per exec, since the stack canary comes from it and a copy of our own gave
@@ -522,7 +522,7 @@ rm -rf "$CPD"
 # files, and that open is the one way to a read-only description of one —
 # Chrome's read-only half of every shared-memory region, which it CHECKs with
 # F_GETFL — and how an interpreter reads a script run from a memfd (apk 3).
-# Android's policy refuses an app the open, and the O_RDWR duplicate chroot-ng
+# Android's policy refuses an app the open, and the O_RDWR duplicate xt_loader
 # answered with killed Chrome. Where the host opens it, the description is
 # read-only; where it refuses, the refusal stands — never a writable one. The
 # exception is the script a #! exec ran from the fd, by either spelling, which

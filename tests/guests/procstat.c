@@ -1,4 +1,4 @@
-/* What stat and access say about the /proc files chroot-ng synthesizes.
+/* What stat and access say about the /proc files xt_loader synthesizes.
  *
  * Android's SELinux policy refuses an app the getattr and the read access check
  * of /proc/version, loadavg, uptime and stat, so the monitor serves their

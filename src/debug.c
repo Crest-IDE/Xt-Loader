@@ -2906,8 +2906,8 @@ int cng_cmd_prctltest(int argc, char **argv, char **envp, unsigned long *auxv) {
  *
  * The registry is where another process's identity comes from, but for our own
  * it is a convenience: when it is unavailable (never mapped, or full) the old
- * fallback was the host file, which for a guest process is the chroot-ng
- * invocation that started it — `/proc/self/cmdline` read back "chroot-ng -u
+ * fallback was the host file, which for a guest process is the xt_loader
+ * invocation that started it — `/proc/self/cmdline` read back "xt_loader -u
  * /rootfs /bin/sh". Run with CNG_PROCREG_NONE=1 the registry is gone and the
  * answer must still be the guest's own argv, out of the live stack.
  *
@@ -2979,7 +2979,7 @@ int cng_cmd_selfproc(int argc, char **argv, char **envp, unsigned long *auxv) {
      *   B  an environment with no terminator before the hole (the old
      *      `while (*p) p++`): an empty environ, while the cmdline — which does
      *      not depend on it — still answers, rather than the whole snapshot
-     *      being declined and the host file (chroot-ng's own argv) taking the
+     *      being declined and the host file (xt_loader's own argv) taking the
      *      question;
      *   C  an auxv with no AT_NULL before the hole (the old `while (end[0])`):
      *      cmdline still answers and the auxv is dropped whole, never handed
@@ -4056,7 +4056,7 @@ int cng_cmd_l2stest(int argc, char **argv, char **envp, unsigned long *auxv) {
     }
 
     /* Legacy per-dir format end to end (what arm64chroot writes, and what a
-     * pre-store chroot-ng left behind): stat, same-dir bump keeping the
+     * pre-store xt_loader left behind): stat, same-dir bump keeping the
      * legacy look, cross-dir join via absolute target, decref, readlink. */
     char ogdir[CNG_PATH_MAX], od2[CNG_PATH_MAX], om2[CNG_PATH_MAX],
         ou[CNG_PATH_MAX], ov[CNG_PATH_MAX], om3[CNG_PATH_MAX];
@@ -6438,7 +6438,7 @@ int cng_cmd_o2test(int argc, char **argv, char **envp, unsigned long *auxv) {
 #undef O2_RESOLVE
 
     /* End to end, through the dispatcher: a scoped openat2 whose name lands on
-     * a file chroot-ng synthesizes. The kernel cannot produce that answer — the
+     * a file xt_loader synthesizes. The kernel cannot produce that answer — the
      * pass-through route would hand it the HOST's /proc/mounts — so an fd
      * holding the guest's own mount table (the bind at /mnt is in it, and the
      * device column is ours) is the walked route's answer and nothing else's.
@@ -6526,7 +6526,7 @@ int cng_cmd_o2test(int argc, char **argv, char **envp, unsigned long *auxv) {
     return fails ? 1 : 0;
 }
 
-/* _sharedtest — the two objects chroot-ng leaves in a world-writable directory.
+/* _sharedtest — the two objects xt_loader leaves in a world-writable directory.
  *
  * cng_broker_shared_dir() is /dev/shm, $XDG_RUNTIME_DIR, $TMPDIR, /data/local/tmp
  * or /tmp — on a normal machine every user can create names there. The System V
@@ -6706,7 +6706,7 @@ int cng_cmd_sharedtest(int argc, char **argv, char **envp, unsigned long *auxv) 
 }
 
 /* _imgtest — an ET_EXEC guest is mapped MAP_FIXED at its link-time vaddr, and
- * the monitor is in the same address space. A vaddr reaching chroot-ng's own
+ * the monitor is in the same address space. A vaddr reaching xt_loader's own
  * image therefore does not fail: it succeeds, over the code performing the
  * load, and the process dies with no monitor left to say why. That is how the
  * pre-relocation build died on gcc's cc1 at 0x400000 (STATUS.md); moving the
@@ -8584,7 +8584,7 @@ int cng_cmd_bpftest(int argc, char **argv, char **envp, unsigned long *auxv) {
         {"in-gate io_uring is refused too", __NR_io_uring_setup, gate, 0,
          CNG_SECCOMP_RET_ERRNO | 38},
         /* acct(2) carries a path and reached the host with the guest's own
-         * spelling: unprivileged that is EPERM, but chroot-ng run as root would
+         * spelling: unprivileged that is EPERM, but xt_loader run as root would
          * have turned on the machine's process accounting to whatever the guest
          * named. */
         {"acct is refused ENOSYS", __NR_acct, 0x1000, 0,
@@ -10129,7 +10129,7 @@ int cng_cmd_shmtest(int argc, char **argv, char **envp, unsigned long *auxv) {
 
     /* 2) a fork child inherits the attachment: it must see our store, its own
      *    store must come back to us, and nattch must count it — then drop it
-     *    again once the child is gone (chroot-ng traps no exit path, so that
+     *    again once the child is gone (xt_loader traps no exit path, so that
      *    last part is the broker's death reclaim doing its job). */
     {
         struct cng_shmid64_ds ds;
@@ -10178,7 +10178,7 @@ int cng_cmd_shmtest(int argc, char **argv, char **envp, unsigned long *auxv) {
 
     /* 3b) ...and the one address SHM_REMAP must NOT take over: our own. The
      *     monitor shares the guest's address space, so a MAP_FIXED attach
-     *     placed on chroot-ng's image replaces the code performing the attach.
+     *     placed on xt_loader's image replaces the code performing the attach.
      *     Asserted on the live symbol rather than a constant, and with the
      *     first instruction of the gate read back afterwards so a leg that
      *     "passed" by mapping over us cannot go unnoticed. */
@@ -10776,7 +10776,7 @@ int cng_cmd_ipctest(int argc, char **argv, char **envp, unsigned long *auxv) {
         fails += !(r == -EAGAIN);
     }
 
-    /* 7) SEM_UNDO across a child's death. chroot-ng traps no exit path, so this
+    /* 7) SEM_UNDO across a child's death. xt_loader traps no exit path, so this
      *    is the broker's incarnation check doing what the kernel does at exit —
      *    and it has to be visible immediately after the reap, not a tick later. */
     {

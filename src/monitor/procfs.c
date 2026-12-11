@@ -521,7 +521,7 @@ static void put_uptime(int fd) {
  * through would leave the two contradicting each other, and distro install
  * scripts read whichever one they were written against. */
 static void put_version(int fd) {
-    cng_dprintf(fd, "Linux version %s (crest@localhost) (crest-chroot) %s\n",
+    cng_dprintf(fd, "Linux version %s (xt_loader@localhost) (xt_loader) %s\n",
                 CNG_KREL, CNG_KVER);
 }
 
@@ -658,7 +658,7 @@ static int put_status(int fd, const char *host, int pid) {
  * device and inode are all true — so unlike the emulator this is a rewrite, not
  * a fabrication: a file-backed line naming a path inside the guest view has
  * that path translated back to its guest spelling, a line naming a host path
- * outside the view (chroot-ng's own text and data, our memfds) is dropped
+ * outside the view (xt_loader's own text and data, our memfds) is dropped
  * because it is not part of the guest's image, and anonymous lines — including
  * every segment our loader mapped, plus [heap]/[stack]/[vdso] — pass through
  * unchanged. Returns 0, or -1 if the host file cannot be read. */
@@ -1370,8 +1370,8 @@ static unsigned flatten_vec(char *dst, unsigned cap, char **v) {
  *
  * The registry can miss — it was never mapped, or its table is full — and the
  * fallback then was the *host* file, which for a guest process describes the
- * chroot-ng invocation that started it: `/proc/self/cmdline` read back
- * "chroot-ng -u /rootfs /bin/sh". Anything that identifies itself by its own
+ * xt_loader invocation that started it: `/proc/self/cmdline` read back
+ * "xt_loader -u /rootfs /bin/sh". Anything that identifies itself by its own
  * cmdline (busybox multi-call applets, `ps` on itself, a daemon writing a pid
  * file) was told the wrong program was running. We are the process being asked
  * about, so no shared table is needed to answer. */
@@ -1396,7 +1396,7 @@ static int self_snapshot(struct cng_procsnap *out) {
         return 0;
     /* Past this point a stack that does not read is answered with what it does
      * hold, not declined: declining hands the question back to the host file,
-     * and for a guest process that file is the chroot-ng invocation — the one
+     * and for a guest process that file is the xt_loader invocation — the one
      * answer that is certainly wrong, and the reason any of this exists. So a
      * cmdline the guest has scribbled over comes back short or empty rather
      * than coming back as ours. Only the word `argc` itself is fatal, because
@@ -1678,7 +1678,7 @@ int cng_procfs_open(const char *canon, long gflags, long *ret) {
     struct cng_procsnap snap;
     if (kind == PF_CMDLINE || kind == PF_ENVIRON || kind == PF_AUXV) {
         /* For ourselves the registry is a convenience, not the source: we ARE
-         * the process being described, and the host file — chroot-ng's own
+         * the process being described, and the host file — xt_loader's own
          * argv and exec-time environment — is the one answer that is certainly
          * wrong. Only another process's identity truly needs the table. */
         if (!cng_procreg_get(pid, &snap) &&
@@ -2296,7 +2296,7 @@ void cng_procfs_init(void) {
 
 /* comm: the kernel takes it from the exec'd file's basename (15 chars max), and
  * ps/top and /proc/<pid>/{stat,status} report it. We never execve, so without
- * this every guest process would be named "chroot-ng". This one is not
+ * this every guest process would be named "xt_loader". This one is not
  * synthesis — PR_SET_NAME makes the kernel's own record correct. */
 static void set_comm(const char *exe_guest) {
     if (!exe_guest)
@@ -2345,7 +2345,7 @@ static int self_stat(unsigned long *f, int nf) {
 
 /* cmdline and environ, made right the way comm is: in the kernel's own record.
  * The kernel's /proc/<pid>/cmdline and environ read mm->arg_start..env_end,
- * which still name the strings of the chroot-ng invocation; PR_SET_MM_MAP
+ * which still name the strings of the xt_loader invocation; PR_SET_MM_MAP
  * points them at the guest's. Nothing of ours can match that: the kernel reads
  * the memory at read time, under its own rules, for every reader — including
  * another process's `ps`, which under Yama's ptrace_scope 1 may not read the

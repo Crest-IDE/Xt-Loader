@@ -8,7 +8,7 @@
  * it — glibc/musl `getifaddrs(3)`, iproute2 (`ip link/addr/route`), bubblewrap's
  * `loopback_setup()`, and glibc's netlink-based source-address selection — so
  * without a shim they all fail inside the guest. This is the largest pure
- * functionality gap against arm64chroot, and it is on chroot-ng's own target
+ * functionality gap against arm64chroot, and it is on xt_loader's own target
  * platform.
  *
  * The trick that makes it small: **an unbound socket can still dump.** Android
@@ -22,7 +22,7 @@
  * link replies (sys_netlink.c build_host_links): interfaces enumerated from
  * the one dump Android leaves open (RTM_GETADDR — the same enumeration
  * Bionic's getifaddrs falls back to under this policy), fleshed out with
- * SIOCGIF* ioctls. chroot-ng is -nostdlib, so this is that Bionic fallback
+ * SIOCGIF* ioctls. xt_loader is -nostdlib, so this is that Bionic fallback
  * rebuilt from raw syscalls.
  *
  * The guest's fd is one end of a real AF_UNIX SOCK_SEQPACKET socketpair, and

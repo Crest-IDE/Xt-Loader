@@ -9,7 +9,7 @@
  * argv[1..] are guest paths to exec, each a program broken in one way. Prints
  * one line per attempt: the name it was given and the errno. Nothing here ever
  * execs successfully, so the output is the whole result and is byte-comparable
- * against a run with no chroot-ng in the way — on a host that can run the guest
+ * against a run with no xt_loader in the way — on a host that can run the guest
  * directly. Under qemu-user it cannot be: qemu re-execs itself for an exec,
  * so a broken interpreter is its own loader's complaint rather than the
  * kernel's answer.

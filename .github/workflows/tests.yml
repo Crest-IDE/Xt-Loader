@@ -1,4 +1,4 @@
-# Build chroot-ng and run the test suite on every push, on a GitHub-hosted
+# Build xt_loader and run the test suite on every push, on a GitHub-hosted
 # Linux AArch64 runner.
 #
 # Why AArch64 and not the usual x86_64 box: the binary is an AArch64 program and

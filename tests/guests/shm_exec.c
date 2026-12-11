@@ -1,7 +1,7 @@
 /* System V shm across execve, checked against the real kernel.
  *
  * A real execve replaces the address space, so every attachment goes with it.
- * chroot-ng's execve is emulated in-process and keeps the address space, so it
+ * xt_loader's execve is emulated in-process and keeps the address space, so it
  * has to drop them explicitly (cng_shm_detach_all, called at the commit point
  * in src/monitor/execve.c) — this is the guest-level check that it does.
  *

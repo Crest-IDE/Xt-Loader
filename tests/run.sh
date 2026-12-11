@@ -1,5 +1,5 @@
 #!/usr/bin/env sh
-# chroot-ng test harness. Runs the AArch64 binary — natively on an AArch64 host,
+# xt_loader test harness. Runs the AArch64 binary — natively on an AArch64 host,
 # under qemu-aarch64 on a cross host — and checks behaviour. Extend per
 # milestone. Everything host-dependent (emulator, guest toolchain, which
 # translation tier is live, rootfs images) is resolved in tests/lib.sh; see the
@@ -62,7 +62,7 @@ echo
 
 echo "== M1: CLI =="
 out=$(run --help 2>&1); check "help rc" 0 $?
-check_contains "help usage line" "chroot-ng [options] <rootfs> <program>" "$out"
+check_contains "help usage line" "xt_loader [options] <rootfs> <program>" "$out"
 check_contains "help OPTIONS section" "OPTIONS" "$out"
 out=$(run -h 2>&1); check "short -h rc" 0 $?
 # The help is reflowed to the terminal, and where no terminal answers
