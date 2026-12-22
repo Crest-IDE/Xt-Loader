@@ -1,6 +1,13 @@
-# xt_loader
+<p align="center">
+  <img src="docs/banner.png" alt="xt_loader" width="643">
+</p>
 
-A high-performance, **ptrace-free** chroot and bind-mount emulation engine tailored specifically for [Crest-IDE](https://github.com/Crest-IDE/Crest-IDE) on Android (AArch64).
+<h1 align="center">xt_loader</h1>
+
+<p align="center">
+  A high-performance, <b>ptrace-free</b> chroot and bind-mount emulation engine<br>
+  tailored specifically for <a href="https://github.com/Crest-IDE/Crest-IDE">Crest-IDE</a> on Android (AArch64).
+</p>
 
 ---
 
